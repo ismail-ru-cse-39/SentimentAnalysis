@@ -5,6 +5,8 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{subcaption}
+\usepackage{placeins}
 
 \begin{document}
 
@@ -42,7 +44,14 @@ This study answers that question with controlled comparisons. Each experiment ch
 \section{Experimental Setup}
 The corpus is the supplied Twitter collection. Each line is one tweet and the filename is the label. The training pool contains 399{,}000 positive and 399{,}000 negative tweets. A stratified sample of 50{,}000 tweets from each class was drawn with seed 42. Ten percent of that sample, 10{,}000 tweets, was used only to choose hyperparameters. Every reported score uses the full test files: 1{,}000 positive and 998 negative tweets.
 
-After the final cleaning, tweets average 13.0 tokens in both the sample and the test set. Positive and negative tweets have nearly the same length, so a later gap is not caused by one class being longer. Cleaning leaves 206 empty training tweets and 6 empty test tweets, usually because the original text was only a URL or a mention. Empty tweets become zero vectors.
+After the final cleaning, tweets average 13.0 tokens in both the sample and the test set. Figure~\ref{fig:length} shows that positive and negative tweets have the same length shape, so a later gap is not caused by one class being longer. Cleaning leaves 206 empty training tweets and 6 empty test tweets, usually because the original text was only a URL or a mention. Empty tweets become zero vectors.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/length_distribution.png}
+\caption{Token length after cleaning. Each panel has its own vertical scale. The classes overlap on both the training sample and the test set.}
+\label{fig:length}
+\end{figure*}
 
 The sparse vectoriser uses unigrams and bigrams, a minimum document frequency of 2, and at most 20{,}000 features. Logistic regression uses the liblinear solver. The regularisation strength $C$ is chosen from $\{0.01, 0.1, 1, 4, 10\}$ on the validation split for the TF--IDF algorithm study, and from $\{0.1, 1, 4\}$ for the other representations. Neural models use Adam with learning rate $10^{-3}$ and L2 weight decay $10^{-4}$. The convolutional network pads every tweet to 40 tokens.
 
@@ -69,11 +78,30 @@ Figure~\ref{fig:prep} shows the preprocessing result. Macro F1 stays between 0.7
 
 Table~\ref{tab:results} and Fig.~\ref{fig:models} collect the test scores. Among bag-of-words, TF, IDF, and TF--IDF, the largest gap is 0.007 macro F1. On a test set of 1{,}998 tweets, a binomial standard error near 0.80 accuracy is about 0.009, so that gap is inside sampling noise. IDF is numerically highest, at 0.806 accuracy and 0.806 macro F1, with positive and negative F1 of 0.806 and 0.805. Repeating a word inside one tweet adds little once bigrams are present. Both mean embeddings score 0.746. Averaging \emph{not} with \emph{bad} removes the phrase that the bigram model can store as its own feature.
 
-With TF--IDF fixed, L2 logistic regression scores 0.801 at $C=1$. L1 logistic regression scores 0.804 at the same $C$ while keeping 4{,}555 of 20{,}000 weights. Naive Bayes, with $\alpha=0.5$, scores 0.774. The ReLU network scores 0.801 at 128 hidden units and dropout 0.5. Its validation macro F1 only moves from 0.790 to 0.793 across the dropout grid, so the extra non-linearity does not beat a linear model on this representation.
+With TF--IDF fixed, L2 logistic regression scores 0.801 at $C=1$. L1 logistic regression scores 0.804 at the same $C$ while keeping 4{,}555 of 20{,}000 weights. Figure~\ref{fig:tuning} shows why that value of $C$ was selected: both penalties peak on the validation split at $C=1$, and L1 falls sharply when $C$ is too small. Naive Bayes, with $\alpha=0.5$, scores 0.774. The ReLU network scores 0.801 at 128 hidden units and dropout 0.5. Its validation macro F1 only moves from 0.790 to 0.793 across the dropout grid, so the extra non-linearity does not beat a linear model on this representation.
 
 The convolutional network selects dropout 0.2; validation macro F1 is 0.749 at dropout 0.0 and 0.2, and 0.739 at 0.5. Test macro F1 is 0.766 from scratch and 0.766 with batch normalisation. Frozen GloVe raises it to 0.793, and fine-tuning raises it to 0.800. Pretrained vectors help. Batch normalisation does not help on these short tweets, and neither convolutional model passes IDF. Transfer learning is useful here as an initialisation, not as a reason to replace the sparse classifier.
 
-Magnitude pruning supports the same reading of model capacity. The neural network stays at about 0.80 macro F1 after 80\% of its weights are removed. The fine-tuned convolutional network stays near 0.80 through 50\% removal and falls to 0.780 at 80\%. L1 had already shown that most input features can be deleted without losing the decision.
+Magnitude pruning supports the same reading of model capacity. Figure~\ref{fig:tuning} shows that the neural network stays at about 0.80 macro F1 after 80\% of its weights are removed. The fine-tuned convolutional network stays near 0.80 through 50\% removal and falls to 0.780 at 80\%. L1 had already shown that most input features can be deleted without losing the decision.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/tuning_C.png}
+\caption{Validation macro F1 against $C$ on TF--IDF.}
+\label{fig:tuning-c}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/pruning.png}
+\caption{Test macro F1 after magnitude pruning, with no retraining.}
+\label{fig:pruning}
+\end{subfigure}
+\caption{The two curves that change a decision. Both L1 and L2 peak at $C=1$. The ANN keeps its score at 80\% pruning. The fine-tuned CNN does not.}
+\label{fig:tuning}
+\end{figure*}
 
 \begin{table}[t]
 \caption{Test-set performance. Macro F1 is the selection metric.}
@@ -110,12 +138,13 @@ CNN, fine-tuned GloVe & 0.800 & 0.800 \\
 \end{figure}
 
 \section{Error Analysis and Key Findings}
-The overall score does not say which tweets fail. On the 487 test tweets that contain a negation word, TF reaches accuracy 0.797 and IDF reaches 0.791. Mean Word2Vec and mean GloVe fall to 0.717. The scratch convolutional network scores 0.737 on this slice, while the fine-tuned GloVe network scores 0.780. Word order helps only after the embedding already carries sentiment. It does not repair negation by itself.
+The overall score does not say which tweets fail. The best model is balanced: 196 negative tweets are called positive and 192 positive tweets are called negative. On the 487 test tweets that contain a negation word, TF reaches accuracy 0.797 and IDF reaches 0.791. Mean Word2Vec and mean GloVe fall to 0.717. The scratch convolutional network scores 0.737 on this slice, while the fine-tuned GloVe network scores 0.780. Word order helps only after the embedding already carries sentiment. It does not repair negation by itself.
 
 High-confidence mistakes of the IDF model are mixed or weakly labelled rather than random. False positives include a college-day complaint with no clear negative word, an exhausted tweet that says ``can't wait'' and ``not feel'', a hangover remedy, a weekend tweet that pairs ``gorgeous'' with blisters, and a two-word reply. False negatives include a positive drinking idiom, a scheduling reply, ``summer is less than 24 hours away'', a tweet that opens with ``is not sleeping'' and then an insult, and a carnival tweet that pairs fatigue with pride. Several of these gold labels disagree with the visible sentence. That label noise is a ceiling on accuracy: the best model is already at 0.806, and the remaining errors are not solved by a larger network.
 
 Three findings follow. First, for this collection, the representation family matters more than the weighting inside that family. Second, a linear model on n-grams is enough; dropout, batch normalisation, and a convolutional architecture do not raise the test score once transfer is removed. Third, pruning and L1 regularisation show that the fitted decision uses a small part of the available weights.
 
+\FloatBarrier
 \section{Conclusion}
 Binary sentiment on this Twitter sample is best predicted by an IDF-weighted bag of unigrams and bigrams with L2 logistic regression, at macro F1 0.806 on the untouched test files. TF--IDF, L1 logistic regression, and a small ReLU network are statistically tied with it. Mean-pooled Word2Vec and GloVe lose local phrases and cost about six points. A convolutional network becomes competitive only when it is initialised from GloVe, and it still does not pass the sparse model. The preprocessing result is equally specific: stopword removal harms the score because it deletes negation. Future work should keep the same test split and test whether a phrase-aware classifier can correct the mixed-sentiment errors without giving up the calibration of the linear IDF model.
 
