@@ -151,7 +151,7 @@ def build():
     add_text(s, Inches(6.62), Inches(4.7), Inches(5.8), Inches(0.35), "LEAVES  ·  420 HELD-OUT IMAGES", 12, True, TEAL)
     add_text(s, Inches(6.62), Inches(5.05), Inches(5.8), Inches(0.6), "EfficientNet-B0, frozen trunk\nmacro F1  0.932", 22, True, NAVY)
     add_text(s, Inches(0.48), Inches(6.2), Inches(12), Inches(0.6),
-             "Author One  ·  Author Two\nMSc Applied AI, South East Technological University", 16, False, MUTED)
+             "Md Ismail Hossain  ·  C00328703\nA.S.S.M.Q-E-Elahy  ·  C00329379\nMSc Applied AI, South East Technological University", 16, False, MUTED)
     notes(s, (
         "Open by naming the two tasks and the rule, not the architecture list. "
         "Say: we compared sentiment on tweets and leaf condition on photographs. "

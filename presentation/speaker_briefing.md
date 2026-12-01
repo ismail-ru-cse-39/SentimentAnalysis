@@ -2,7 +2,7 @@
 
 Practical Machine Learning recording. Eight slides. Maximum 5 minutes.
 
-Open `presentation/PML_presentation.pptx`. Use Presenter View so the spoken notes appear beside the slide. Replace **Author One** and **Author Two** on slide 1 with your own names before you record.
+Open `presentation/PML_presentation.pptx`. Use Presenter View so the spoken notes appear beside the slide. Slide 1 names Md Ismail Hossain (C00328703) and A.S.S.M.Q-E-Elahy (C00329379).
 
 The spoken notes inside the file are the short version, about 4 minutes 30 seconds. This document is the longer preparation: what each number means, what to do if you are asked, and what you must not claim.
 

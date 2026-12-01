@@ -12,14 +12,14 @@
 \title{Text Sentiment and Leaf-Condition Classification}
 
 \author{
-\IEEEauthorblockN{Author One}
-\IEEEauthorblockA{Student ID: 00000000\\
+\IEEEauthorblockN{Md Ismail Hossain}
+\IEEEauthorblockA{Student ID: C00328703\\
 MSc in Applied Artificial Intelligence\\
 South East Technological University\\
 Ireland}
 \and
-\IEEEauthorblockN{Author Two}
-\IEEEauthorblockA{Student ID: 00000000\\
+\IEEEauthorblockN{A.S.S.M.Q-E-Elahy}
+\IEEEauthorblockA{Student ID: C00329379\\
 MSc in Applied Artificial Intelligence\\
 South East Technological University\\
 Ireland}
@@ -28,7 +28,7 @@ Ireland}
 \maketitle
 
 \begin{abstract}
-This paper reports two controlled comparisons for practical machine learning. On a held-out set of 1{,}998 tweets, inverse document frequency with L2 logistic regression reaches macro F1 0.806. Bag-of-words, term frequency, IDF, and TF--IDF differ by only 0.007, while mean Word2Vec and mean GloVe fall to 0.746. Removing stopwords costs 0.043 because negation is removed with them. The image study classifies leaves as Healthy, Yellowing, Wilting, or Damaged. The collection was indicated by Libor Zachoval. Wilting uses soybean field plots under CC BY 4.0, restricted to expert levels 2--4. The other classes use PlantVillage under CC BY-SA 3.0. A custom convolutional network trained from scratch is compared with ResNet50, VGG16, MobileNetV2, and EfficientNet-B0. Validation macro F1 selects each setting before any public test score. Public leaf scores use the held-out downloaded images. Without retraining, the same models are scored on the team's phone photographs. On 13 photographs (9 Healthy, 3 Yellowing, 1 Wilting), macro F1 is 0.121 to 0.333. On the final 12 photographs (9 Healthy, 3 Damaged), macro F1 is 0.413 to 1.000.
+This paper reports two controlled comparisons for practical machine learning. On a held-out set of 1{,}998 tweets, inverse document frequency with L2 logistic regression reaches macro F1 0.806. Bag-of-words, term frequency, IDF, and TF--IDF differ by only 0.007, while mean Word2Vec and mean GloVe fall to 0.746. Removing stopwords costs 0.043 because negation is removed with them. The image study classifies leaves as Healthy, Yellowing, Wilting, or Damaged. The collection was indicated by Libor Zachoval. Wilting uses soybean field plots under CC BY 4.0, restricted to expert levels 2--4. The other classes use PlantVillage under CC BY-SA 3.0. A custom convolutional network trained from scratch is compared with ResNet50, VGG16, MobileNetV2, and EfficientNet-B0. Validation macro F1 selects each setting before any public test score. Public leaf scores use the held-out downloaded images. Without retraining, the same models are scored on the team's Raspberry Pi Camera Module photographs. On 13 photographs (9 Healthy, 3 Damaged, 1 Wilting), macro F1 is 0.264 to 0.619. On the final 12 photographs, with only that Wilting photograph removed, macro F1 is 0.413 to 1.000.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -45,7 +45,7 @@ The sentiment corpus is the module-supplied Twitter collection. Each line is one
 
 The leaf classes are Healthy, Yellowing, Wilting, and Damaged. Wilting uses the Zenodo record \emph{Study of Leaf Wilt in Soybean Plants}, 1{,}892 RGB field plots whose expert annotation runs from 0, least wilt, to 4, most wilt \cite{banerjee2023wilt}. The label is in the annotation file. This study keeps levels 2, 3, and 4. Healthy, Yellowing, and Damaged come from PlantVillage: labels containing \emph{healthy}, labels containing \emph{yellow}, and bacterial spot, early blight, late blight, leaf mold, septoria, and spider mites \cite{hughes2015plantvillage}. Each class is capped at 700 images. The split is 70\% train, 15\% validation, and 15\% test, drawn with seed 42 before augmentation. Training augmentation is horizontal and vertical flips, rotation up to 20 degrees, and mild colour jitter. Images are resized to $224 \times 224$ and normalised with the ImageNet mean and standard deviation. Validation and test images are not augmented.
 
-The soybean record is CC BY 4.0. Reuse requires attribution to Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton \cite{banerjee2023wilt}. Hughes and Salath\'{e} released PlantVillage under CC BY-SA 3.0 and state that an algorithm trained on the images falls under the same licence \cite{hughes2015plantvillage}. The notebook loads the Hugging Face redistribution of those images and follows the original licence. ImageNet photographs are not downloaded. Pretrained models use only the published weight checkpoints \cite{russakovsky2015imagenet}. The team's own phone photographs, saved as JPEGs, are a separate set. The folder name is the label. The first set has 9 Healthy, 3 Yellowing, and 1 Wilting. The final set removes the Wilting photograph. Those three photographs were mislabeled, and their corrected class is Damaged, leaving 9 Healthy and 3 Damaged. These images stay out of training, validation, and the public test split.
+The soybean record is CC BY 4.0. Reuse requires attribution to Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton \cite{banerjee2023wilt}. Hughes and Salath\'{e} released PlantVillage under CC BY-SA 3.0 and state that an algorithm trained on the images falls under the same licence \cite{hughes2015plantvillage}. The notebook loads the Hugging Face redistribution of those images and follows the original licence. ImageNet photographs are not downloaded. Pretrained models use only the published weight checkpoints \cite{russakovsky2015imagenet}. The team's own Raspberry Pi Camera Module photographs are a separate set. The folder name is the label. Three photographs were mislabeled, and their corrected class is Damaged. Both sets use that correction. The first set has 9 Healthy, 3 Damaged, and 1 Wilting. The final set removes only the Wilting photograph, leaving 9 Healthy and 3 Damaged. These images stay out of training, validation, and the public test split.
 
 \section{Methodology}
 Sentiment preprocessing is separated from vectorisation. With the classifier fixed as L2 logistic regression, the representations are bag-of-words, term frequency, inverse document frequency \cite{sparckjones1972idf}, TF--IDF \cite{salton1988term}, a 100-dimensional skip-gram Word2Vec model trained on the training text \cite{mikolov2013word2vec}, and the pretrained 100-dimensional Twitter GloVe table \cite{pennington2014glove}. A tweet embedding is the mean of its in-vocabulary word vectors. With TF--IDF then held fixed, the classifiers are multinomial Naive Bayes \cite{mccallum1998nb}, tuned over $\alpha \in \{0.1, 0.5, 1.0\}$, L1 and L2 logistic regression, tuned over $C$, and a one-hidden-layer ReLU network with dropout \cite{srivastava2014dropout}. Hidden size is chosen from $\{64, 128\}$ and dropout from $\{0.0, 0.2, 0.5\}$. A sentence convolutional network uses filter widths 3, 4, and 5 \cite{kim2014cnn}. Its dropout is selected on scratch embeddings and then fixed for four test models: scratch embeddings, batch normalisation \cite{ioffe2015batchnorm}, frozen GloVe, and fine-tuned GloVe. Pruning is applied after training, with no retraining. L1 logistic regression is the feature-pruning result. Magnitude pruning then removes the smallest weights of the trained network at 20\%, 50\%, and 80\%.
@@ -216,7 +216,7 @@ Table~\ref{tab:strategy} records each change. The largest test gain is fine-tune
 
 The leaf test images are the held-out 15\% of the downloaded collection: 105 images in each class, 420 in total. They were not used to choose a setting. Table~\ref{tab:tune} is the full custom-CNN grid behind the leaf rows of Table~\ref{tab:strategy}. The chosen network, trained for 10 epochs, keeps epoch 10.
 
-Table~\ref{tab:leaf} scores that network and the four frozen-trunk ImageNet models once on the 420 test images. EfficientNet-B0 is highest, at macro F1 0.932. The custom CNN is next, at 0.930. MobileNetV2 scores 0.911, VGG16 scores 0.898, and ResNet50 scores 0.895. Wilting is recognised perfectly by every model, with class F1 1.000. The remaining mistakes are among the PlantVillage classes, above all Damaged. Table~\ref{tab:real} scores the same checkpoints on the team's phone photographs, with no retraining. The 13-photo columns average Healthy, Wilting, and Yellowing. The final columns use the remaining 12 photographs, 9 Healthy and 3 Damaged.
+Table~\ref{tab:leaf} scores that network and the four frozen-trunk ImageNet models once on the 420 test images. EfficientNet-B0 is highest, at macro F1 0.932. The custom CNN is next, at 0.930. MobileNetV2 scores 0.911, VGG16 scores 0.898, and ResNet50 scores 0.895. Wilting is recognised perfectly by every model, with class F1 1.000. The remaining mistakes are among the PlantVillage classes, above all Damaged. Table~\ref{tab:real} scores the same checkpoints on the team's Raspberry Pi Camera Module photographs, with no retraining. The 13-photo columns average Healthy, Damaged, and Wilting. The final columns remove the Wilting photograph and average the remaining 12, 9 Healthy and 3 Damaged.
 
 \begin{table}[t]
 \caption{Custom CNN settings. The metric is validation macro F1.}
@@ -260,7 +260,7 @@ EfficientNet-B0, frozen trunk & 0.931 & 0.932 \\
 \end{table}
 
 \begin{table}[t]
-\caption{Team phone photographs, no retraining. Thirteen photos: 9 Healthy, 3 Yellowing, 1 Wilting. Final: Wilting removed, 9 Healthy and 3 Damaged. Macro F1 uses only the classes in that column.}
+\caption{Raspberry Pi Camera Module photographs, no retraining. Thirteen photos: 9 Healthy, 3 Damaged, 1 Wilting. Final: Wilting removed, 9 Healthy and 3 Damaged. Both columns use the corrected Damaged labels. Macro F1 uses only the classes in that column.}
 \label{tab:real}
 \centering
 \scriptsize
@@ -271,11 +271,11 @@ EfficientNet-B0, frozen trunk & 0.931 & 0.932 \\
 \cmidrule(lr){2-3} \cmidrule(lr){4-5}
 Model & Acc. & Macro F1 & Acc. & Macro F1 \\
 \midrule
-Custom CNN & 0.231 & 0.167 & 0.500 & 0.750 \\
-VGG16, frozen & 0.154 & 0.121 & 0.417 & 0.610 \\
-ResNet50, frozen & 0.231 & 0.167 & 0.500 & 0.679 \\
-MobileNetV2, frozen & 0.692 & 0.333 & 1.000 & 1.000 \\
-EfficientNet-B0, frozen & 0.154 & 0.121 & 0.417 & 0.413 \\
+Custom CNN & 0.462 & 0.500 & 0.500 & 0.750 \\
+VGG16, frozen & 0.385 & 0.371 & 0.417 & 0.610 \\
+ResNet50, frozen & 0.462 & 0.452 & 0.500 & 0.679 \\
+MobileNetV2, frozen & 0.923 & 0.619 & 1.000 & 1.000 \\
+EfficientNet-B0, frozen & 0.385 & 0.264 & 0.417 & 0.413 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -285,14 +285,113 @@ The best sentiment model is balanced: 196 negative tweets are called positive an
 
 Three sentiment findings follow. The representation family matters more than the weighting inside that family. A linear model on n-grams is enough, once transfer is removed from the convolutional network. Pruning and L1 regularisation show that the fitted decision uses a small part of the available weights.
 
-On the 420 downloaded test images, every leaf model scores class F1 1.000 on Wilting. The soybean field photographs do not look like the PlantVillage leaves, so the models can separate Wilting by the kind of photograph. The remaining errors are inside PlantVillage. EfficientNet-B0, the highest model, has Damaged F1 0.872, Healthy F1 0.904, and Yellowing F1 0.951. ResNet50 recalls only 0.695 of Damaged. On the 13 phone photographs, every model misses the Wilting photograph, and all three Yellowing photographs are called Damaged, so those class F1 scores are 0. MobileNetV2 labels all 9 Healthy photographs correctly and scores macro F1 0.333. The custom CNN and ResNet50 each label 3 of 9 correctly and score 0.167. VGG16 and EfficientNet-B0 score 0.121. On the final 12 photographs, accuracy and macro F1 are 0.500 and 0.750 for the custom CNN, 0.417 and 0.610 for VGG16, 0.500 and 0.679 for ResNet50, 1.000 and 1.000 for MobileNetV2, and 0.417 and 0.413 for EfficientNet-B0.
+On the 420 downloaded test images, every leaf model scores class F1 1.000 on Wilting. The soybean field photographs do not look like the PlantVillage leaves, so the models can separate Wilting by the kind of photograph. The remaining errors are inside PlantVillage. EfficientNet-B0, the highest model, has Damaged F1 0.872, Healthy F1 0.904, and Yellowing F1 0.951. ResNet50 recalls only 0.695 of Damaged. On the 13 Raspberry Pi Camera Module photographs, three photographs were mislabeled and are scored as Damaged in both columns. Every model calls those three Damaged, and every model misses the Wilting photograph, so Wilting F1 is 0. Macro F1 is 0.619 for MobileNetV2, 0.500 for the custom CNN, 0.452 for ResNet50, 0.371 for VGG16, and 0.264 for EfficientNet-B0. Removing that one photograph is the only change in the final 12. Accuracy rises because the missed photograph leaves the count, and macro F1 rises because a class scored 0 leaves the average. The final accuracy and macro F1 are 0.500 and 0.750 for the custom CNN, 0.417 and 0.610 for VGG16, 0.500 and 0.679 for ResNet50, 1.000 and 1.000 for MobileNetV2, and 0.417 and 0.413 for EfficientNet-B0.
 
 \section{Conclusions}
 Binary sentiment on this Twitter sample is best predicted by an IDF-weighted bag of unigrams and bigrams with L2 logistic regression, at macro F1 0.806 on the untouched test files. TF--IDF, L1 logistic regression, and a small ReLU network are statistically tied with it. Mean-pooled Word2Vec and GloVe lose local phrases. A convolutional network becomes competitive only when it is initialised from GloVe, and it still does not pass the sparse model. Stopword removal harms the score because it deletes negation.
 
-On the held-out downloaded leaf images, EfficientNet-B0 with a frozen ImageNet trunk reaches macro F1 0.932, and the custom CNN reaches 0.930. On the team's 13 phone photographs, without retraining, MobileNetV2 macro F1 is 0.333, the custom CNN and ResNet50 reach 0.167, and VGG16 and EfficientNet-B0 reach 0.121. On the final 12 photographs, those macro F1 scores are 1.000, 0.750, 0.679, 0.610, and 0.413. The 420-image public test stays fixed.
+On the held-out downloaded leaf images, EfficientNet-B0 with a frozen ImageNet trunk reaches macro F1 0.932, and the custom CNN reaches 0.930. On the team's 13 Raspberry Pi Camera Module photographs, without retraining, MobileNetV2 macro F1 is 0.619, the custom CNN reaches 0.500, ResNet50 reaches 0.452, VGG16 reaches 0.371, and EfficientNet-B0 reaches 0.264. Removing the Wilting photograph leaves the final 12, where those macro F1 scores are 1.000, 0.750, 0.679, 0.610, and 0.413. The 420-image public test stays fixed.
 
-\bibliographystyle{IEEEtran}
-\bibliography{references}
+\clearpage
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@samestyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand{\BIBentrySTDinterwordspacing}{\spaceskip=0pt\relax}
+\providecommand{\BIBentryALTinterwordstretchfactor}{4}
+\providecommand{\BIBentryALTinterwordspacing}{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus
+  \fontdimen4\font\relax}
+\providecommand{\BIBforeignlanguage}[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+\providecommand{\BIBdecl}{\relax}
+\BIBdecl
+
+\bibitem{banerjee2023wilt}
+S.~Banerjee, P.~Ramos, C.~Reberg-Horton, S.~Mirsky, A.~Locke, and E.~Lobaton,
+  ``Study of leaf wilt in soybean plants,'' 2023, version 1.0.0. Available:
+  \url{https://doi.org/10.5281/zenodo.8256382}.
+
+\bibitem{hughes2015plantvillage}
+D.~P. Hughes and M.~Salath{\'{e}}, ``An open access repository of images on
+  plant health to enable the development of mobile disease diagnostics,''
+  \emph{arXiv preprint arXiv:1511.08060}, 2015.
+
+\bibitem{russakovsky2015imagenet}
+O.~Russakovsky, J.~Deng, H.~Su, J.~Krause, S.~Satheesh, S.~Ma, Z.~Huang,
+  A.~Karpathy, A.~Khosla, M.~Bernstein, A.~C. Berg, and L.~Fei-Fei,
+  ``{ImageNet} large scale visual recognition challenge,'' \emph{International
+  Journal of Computer Vision}, vol. 115, no.~3, pp. 211--252, 2015.
+
+\bibitem{sparckjones1972idf}
+K.~Sp{\"a}rck~Jones, ``A statistical interpretation of term specificity and its
+  application in retrieval,'' \emph{Journal of Documentation}, vol.~28, no.~1,
+  pp. 11--21, 1972.
+
+\bibitem{salton1988term}
+G.~Salton and C.~Buckley, ``Term-weighting approaches in automatic text
+  retrieval,'' \emph{Information Processing \& Management}, vol.~24, no.~5, pp.
+  513--523, 1988.
+
+\bibitem{mikolov2013word2vec}
+T.~Mikolov, K.~Chen, G.~Corrado, and J.~Dean, ``Efficient estimation of word
+  representations in vector space,'' in \emph{Proc. Int. Conf. Learning
+  Representations}, 2013.
+
+\bibitem{pennington2014glove}
+J.~Pennington, R.~Socher, and C.~D. Manning, ``{GloVe}: Global vectors for word
+  representation,'' in \emph{Proc. Empirical Methods in Natural Language
+  Processing}, 2014, pp. 1532--1543.
+
+\bibitem{mccallum1998nb}
+A.~McCallum and K.~Nigam, ``A comparison of event models for naive {Bayes} text
+  classification,'' in \emph{AAAI Workshop on Learning for Text
+  Categorization}, 1998.
+
+\bibitem{srivastava2014dropout}
+N.~Srivastava, G.~Hinton, A.~Krizhevsky, I.~Sutskever, and R.~Salakhutdinov,
+  ``Dropout: A simple way to prevent neural networks from overfitting,''
+  \emph{Journal of Machine Learning Research}, vol.~15, no.~1, pp. 1929--1958,
+  2014.
+
+\bibitem{kim2014cnn}
+Y.~Kim, ``Convolutional neural networks for sentence classification,'' in
+  \emph{Proc. Empirical Methods in Natural Language Processing}, 2014, pp.
+  1746--1751.
+
+\bibitem{ioffe2015batchnorm}
+S.~Ioffe and C.~Szegedy, ``Batch normalization: Accelerating deep network
+  training by reducing internal covariate shift,'' in \emph{Proc. Int. Conf.
+  Machine Learning}, 2015, pp. 448--456.
+
+\bibitem{he2016resnet}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image
+  recognition,'' in \emph{Proc. IEEE Conf. Computer Vision and Pattern
+  Recognition}, 2016, pp. 770--778.
+
+\bibitem{simonyan2015vgg}
+K.~Simonyan and A.~Zisserman, ``Very deep convolutional networks for
+  large-scale image recognition,'' in \emph{Proc. Int. Conf. Learning
+  Representations}, 2015.
+
+\bibitem{sandler2018mobilenet}
+M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, and L.-C. Chen, ``{MobileNetV2}:
+  Inverted residuals and linear bottlenecks,'' in \emph{Proc. IEEE Conf.
+  Computer Vision and Pattern Recognition}, 2018, pp. 4510--4520.
+
+\bibitem{tan2019efficientnet}
+M.~Tan and Q.~V. Le, ``{EfficientNet}: Rethinking model scaling for
+  convolutional neural networks,'' in \emph{Proc. Int. Conf. Machine Learning},
+  2019, pp. 6105--6114.
+
+\end{thebibliography}
 
 \end{document}
