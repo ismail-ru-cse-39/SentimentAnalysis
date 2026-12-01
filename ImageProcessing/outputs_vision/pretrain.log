@@ -1,0 +1,16 @@
+===== CELL 1 =====
+Device: mps
+Working directory: /Users/ismailhossain/Desktop/SETU_Study/PracticalMachineLearning/projects/jointProject/SentimentAnalysis/ImageProcessing
+===== CELL 2 =====
+Using the existing split: v2-wilt-levels-2to4
+       Class  Train  Val  Test  Total
+0    Healthy    490  105   105    700
+1  Yellowing    490  105   105    700
+2    Wilting    490  105   105    700
+3    Damaged    490  105   105    700
+cell_2:145: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+cell_2:158: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+===== DEFS from cell 3 (233 lines) =====
+Class order: ['Damaged', 'Healthy', 'Wilting', 'Yellowing']
+
+Training VGG16 batch 8

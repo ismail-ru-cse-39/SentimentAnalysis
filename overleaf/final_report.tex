@@ -1,0 +1,279 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+
+\begin{document}
+
+\title{Text Sentiment and Leaf-Condition Classification}
+
+\author{
+\IEEEauthorblockN{Author One}
+\IEEEauthorblockA{Student ID: 00000000\\
+MSc in Applied Artificial Intelligence\\
+South East Technological University\\
+Ireland}
+\and
+\IEEEauthorblockN{Author Two}
+\IEEEauthorblockA{Student ID: 00000000\\
+MSc in Applied Artificial Intelligence\\
+South East Technological University\\
+Ireland}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper reports two controlled comparisons for practical machine learning. On a held-out set of 1{,}998 tweets, inverse document frequency with L2 logistic regression reaches macro F1 0.806. Bag-of-words, term frequency, IDF, and TF--IDF differ by only 0.007, while mean Word2Vec and mean GloVe fall to 0.746. Removing stopwords costs 0.043 because negation is removed with them. The image study classifies leaves as Healthy, Yellowing, Wilting, or Damaged. The collection was indicated by Libor Zachoval. Wilting uses soybean field plots under CC BY 4.0, restricted to expert levels 2--4. The other classes use PlantVillage under CC BY-SA 3.0. A custom convolutional network trained from scratch is compared with ResNet50, VGG16, MobileNetV2, and EfficientNet-B0. Validation macro F1 selects each setting before any public test score. The reported leaf scores use the held-out downloaded images. A real-world Camera Module 3 test will be conducted when the models are integrated on the Raspberry Pi.
+\end{abstract}
+
+\begin{IEEEkeywords}
+sentiment analysis, TF--IDF, convolutional neural networks, transfer learning, Raspberry Pi
+\end{IEEEkeywords}
+
+\section{Introduction and Motivation}
+The assessment has two prediction problems. A tweet is short, and the label can depend on a phrase such as \emph{not bad} rather than on one word. A leaf photograph can be healthy, yellowing, wilting, or damaged, and those are different decisions. In both cases the useful question is which part of the pipeline changes the result: the representation, the classifier, or, for images, filters learned on the leaf data rather than filters taken from ImageNet.
+
+Each experiment changes one factor. Hyperparameters are chosen on a validation split. The test data are scored only after that choice. Both studies use seed 42 and keep training, validation, and test data separate. The leaf collection was indicated by Libor Zachoval. Photographs from a Raspberry Pi Camera Module 3 are a later sensor test, taken when the trained leaf models are integrated on the Raspberry Pi.
+
+\section{Experimental setups}
+The sentiment corpus is the module-supplied Twitter collection. Each line is one tweet and the filename is the label. The training pool has 399{,}000 positive and 399{,}000 negative tweets. A stratified sample of 50{,}000 tweets from each class was drawn with seed 42. Ten percent of that sample, 10{,}000 tweets, was used only to choose hyperparameters. Every reported sentiment score uses the full test files: 1{,}000 positive and 998 negative tweets. After cleaning, tweets average 13.0 tokens in both the sample and the test set, so a later gap is not caused by one class being longer. Cleaning lowercases the text, removes URLs and @mentions, expands contractions so that \emph{n't} remains \emph{not}, and deletes digits and punctuation. Stopwords are kept. The sparse vectoriser uses unigrams and bigrams, a minimum document frequency of 2, and at most 20{,}000 features. Logistic regression uses liblinear. The regularisation strength $C$ is chosen from $\{0.01, 0.1, 1, 4, 10\}$ for the TF--IDF algorithm study and from $\{0.1, 1, 4\}$ for the other representations. Neural models use Adam with learning rate $10^{-3}$ and weight decay $10^{-4}$. The text convolutional network pads every tweet to 40 tokens.
+
+The leaf classes are Healthy, Yellowing, Wilting, and Damaged. Wilting uses the Zenodo record \emph{Study of Leaf Wilt in Soybean Plants}, 1{,}892 RGB field plots whose expert annotation runs from 0, least wilt, to 4, most wilt \cite{banerjee2023wilt}. The label is in the annotation file. This study keeps levels 2, 3, and 4. Healthy, Yellowing, and Damaged come from PlantVillage: labels containing \emph{healthy}, labels containing \emph{yellow}, and bacterial spot, early blight, late blight, leaf mold, septoria, and spider mites \cite{hughes2015plantvillage}. Each class is capped at 700 images. The split is 70\% train, 15\% validation, and 15\% test, drawn with seed 42 before augmentation. Training augmentation is horizontal and vertical flips, rotation up to 20 degrees, and mild colour jitter. Images are resized to $224 \times 224$ and normalised with the ImageNet mean and standard deviation. Validation and test images are not augmented.
+
+The soybean record is CC BY 4.0. Reuse requires attribution to Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton \cite{banerjee2023wilt}. Hughes and Salath\'{e} released PlantVillage under CC BY-SA 3.0 and state that an algorithm trained on the images falls under the same licence \cite{hughes2015plantvillage}. The notebook loads the Hugging Face redistribution of those images and follows the original licence. ImageNet photographs are not downloaded. Pretrained models use only the published weight checkpoints \cite{russakovsky2015imagenet}. The Camera Module 3 photographs are created by this team. About 10 to 15 images will be taken for each class, under more than one light and background, when the models are integrated on the Raspberry Pi. The folder name is the label. Those photographs stay out of training, validation, and the public test split.
+
+\section{Methodology}
+Sentiment preprocessing is separated from vectorisation. With the classifier fixed as L2 logistic regression, the representations are bag-of-words, term frequency, inverse document frequency \cite{sparckjones1972idf}, TF--IDF \cite{salton1988term}, a 100-dimensional skip-gram Word2Vec model trained on the training text \cite{mikolov2013word2vec}, and the pretrained 100-dimensional Twitter GloVe table \cite{pennington2014glove}. A tweet embedding is the mean of its in-vocabulary word vectors. With TF--IDF then held fixed, the classifiers are multinomial Naive Bayes \cite{mccallum1998nb}, tuned over $\alpha \in \{0.1, 0.5, 1.0\}$, L1 and L2 logistic regression, tuned over $C$, and a one-hidden-layer ReLU network with dropout \cite{srivastava2014dropout}. Hidden size is chosen from $\{64, 128\}$ and dropout from $\{0.0, 0.2, 0.5\}$. A sentence convolutional network uses filter widths 3, 4, and 5 \cite{kim2014cnn}. Its dropout is selected on scratch embeddings and then fixed for four test models: scratch embeddings, batch normalisation \cite{ioffe2015batchnorm}, frozen GloVe, and fine-tuned GloVe. Pruning is applied after training, with no retraining. L1 logistic regression is the feature-pruning result. Magnitude pruning then removes the smallest weights of the trained network at 20\%, 50\%, and 80\%.
+
+The leaf comparison required by the assessment is a custom convolutional network trained from scratch against a standard pretrained vision model. ResNet50 is that pretrained model \cite{he2016resnet}. VGG16 \cite{simonyan2015vgg}, MobileNetV2 \cite{sandler2018mobilenet}, and EfficientNet-B0 \cite{tan2019efficientnet} are additional pretrained models on the same split. The custom network stacks convolution, batch normalisation, a hidden activation, and max-pooling, with channel counts 32, 64, 128, and 256. Depth keeps the first 2, 3, or 4 blocks. Global average pooling is followed by dropout 0.4, a linear layer of 128 units, and four output logits. Training uses AdamW, learning rate $10^{-3}$, weight decay $10^{-4}$, and a cosine schedule. Tuning runs use 5 epochs. The chosen network is then trained for 10 epochs and the best validation epoch is kept. Hidden activation is ReLU against sigmoid. Softmax is not a hidden activation. Cross-entropy applies a log-softmax to the four logits, and the predicted class is the largest probability. Each pretrained network starts from ImageNet weights and replaces its final layer with four outputs. The ImageNet trunk stays frozen, and only the new four-class layer is trained for 6 epochs at learning rate $3 \times 10^{-4}$. ResNet50 uses dropout 0.3 before that layer. Full fine-tuning of the trunks did not fit in the available memory. The original custom setting is ReLU, 4 blocks, and batch size 32. The chosen setting is the highest validation macro F1. The public test set, 105 downloaded images from each class, is then scored once. Camera Module 3 photographs are not in that score. A real-world test will be conducted when the models are integrated on the Raspberry Pi.
+
+\section{Results and discussions}
+On the sentiment test set, cleaning changes little until stopwords are removed. Macro F1 stays between 0.799 and 0.801 from lowercase-only text through the full cleaning, with TF--IDF and L2 logistic regression fixed at $C=1$. Deleting stopwords lowers it from 0.801 to 0.759. The useful cleaning decision is to retain negation words.
+
+The sentiment results are three comparisons, not one mixed table. Table~\ref{tab:repr} holds the classifier fixed as L2 logistic regression. Among bag-of-words, TF, IDF, and TF--IDF, the largest gap is 0.007 macro F1. On 1{,}998 tweets, a binomial standard error near 0.80 accuracy is about 0.009, so that gap is inside sampling noise. IDF is numerically highest, at 0.806. Both mean embeddings score 0.746, because averaging \emph{not} with \emph{bad} removes the phrase that a bigram can store. Table~\ref{tab:algo} then holds the representation fixed as TF--IDF. L2 logistic regression scores 0.801 at $C=1$. L1 scores 0.804 at the same $C$ and keeps 4{,}555 of 20{,}000 weights. Both penalties peak on the validation split at $C=1$. Naive Bayes, with $\alpha=0.5$, scores 0.774. The ReLU network scores 0.801 at 128 hidden units and dropout 0.5. Its validation macro F1 only moves from 0.790 to 0.793 across the dropout grid. Table~\ref{tab:cnn} holds the text convolutional network fixed and changes batch normalisation and the embedding. Table~\ref{tab:strategy} isolates every strategy: the score before the change, the score after it, and the difference. Figure~\ref{fig:gain} draws that difference.
+
+\begin{table}[t]
+\caption{Sentiment representations. The classifier is L2 logistic regression.}
+\label{tab:repr}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Representation & Accuracy & Macro F1 \\
+\midrule
+Bag-of-words & 0.799 & 0.799 \\
+TF & 0.800 & 0.800 \\
+IDF & 0.806 & 0.806 \\
+TF--IDF & 0.801 & 0.801 \\
+Word2Vec mean & 0.746 & 0.746 \\
+GloVe mean & 0.746 & 0.746 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Sentiment algorithms on TF--IDF.}
+\label{tab:algo}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Classifier & Accuracy & Macro F1 \\
+\midrule
+Naive Bayes, $\alpha=0.5$ & 0.774 & 0.774 \\
+L2 logistic regression, $C=1$ & 0.801 & 0.801 \\
+L1 logistic regression, $C=1$ & 0.804 & 0.804 \\
+ReLU network, dropout 0.5 & 0.801 & 0.801 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Text CNN comparisons at dropout 0.2.}
+\label{tab:cnn}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Text CNN & Accuracy & Macro F1 \\
+\midrule
+Scratch embeddings & 0.766 & 0.766 \\
+Batch normalisation & 0.766 & 0.766 \\
+Frozen GloVe & 0.793 & 0.793 \\
+Fine-tuned GloVe & 0.800 & 0.800 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    width=0.82\linewidth,
+    height=4.8cm,
+    bar width=5pt,
+    xmin=-0.030, xmax=0.045,
+    ymin=0.4, ymax=7.6,
+    scaled ticks=false,
+    xtick={-0.02,0,0.02,0.04},
+    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+    xlabel={Change in macro F1},
+    title={Sentiment strategies},
+    title style={font=\scriptsize},
+    label style={font=\scriptsize},
+    tick label style={font=\scriptsize},
+    ytick={1,2,3,4,5,6,7},
+    yticklabels={GloVe fine-tune, GloVe frozen, Dropout 0.2, L1 vs L2, ANN prune 80, Batch norm, CNN prune 80},
+    y dir=reverse,
+    axis x line*=bottom,
+    axis y line*=left,
+    tick align=outside,
+    clip=false
+]
+\addplot[fill=blue!65, draw=blue!65] coordinates {
+    (0.034,1) (0.027,2) (0.010,3) (0.003,4) (0.002,5)
+};
+\addplot[only marks, mark=*, mark size=1.5pt, black] coordinates {(0,6)};
+\addplot[fill=red!70, draw=red!70] coordinates {(-0.020,7)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xbar,
+    width=0.82\linewidth,
+    height=4.8cm,
+    bar width=6pt,
+    xmin=0, xmax=0.20,
+    ymin=0.4, ymax=4.6,
+    scaled ticks=false,
+    xtick={0,0.05,0.10,0.15,0.20},
+    xticklabel style={/pgf/number format/fixed, /pgf/number format/precision=2},
+    xlabel={Change in validation macro F1},
+    title={Leaf CNN settings},
+    title style={font=\scriptsize},
+    label style={font=\scriptsize},
+    tick label style={font=\scriptsize},
+    ytick={1,2,3,4},
+    yticklabels={ReLU vs sigmoid, Epoch 10, 4 blocks, Batch 32},
+    y dir=reverse,
+    axis x line*=bottom,
+    axis y line*=left,
+    tick align=outside,
+    clip=false
+]
+\addplot[fill=blue!65, draw=blue!65] coordinates {
+    (0.180,1) (0.077,2) (0.067,3) (0.030,4)
+};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Change after each strategy. Blue is a gain, the black point is no change, and red is a loss. Sentiment changes are test macro F1, except dropout, which was chosen on validation. Leaf changes are validation macro F1. Before and after scores are in Table~\ref{tab:strategy}.}
+\label{fig:gain}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Change after each strategy. Macro F1. Rows marked Val.\ are validation scores used to choose the setting. The other rows are test scores.}
+\label{tab:strategy}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Strategy & Where it is applied & Before & After & Change \\
+\midrule
+Dropout 0.5, chosen on validation & ReLU network, Val. & 0.790 & 0.793 & $+0.003$ \\
+Dropout 0.2 rather than 0.5 & Text CNN, Val. & 0.739 & 0.749 & $+0.010$ \\
+L1 rather than L2, $C=1$ & TF--IDF logistic regression & 0.801 & 0.804 & $+0.003$ \\
+Batch normalisation & Text CNN & 0.766 & 0.766 & $0.000$ \\
+Frozen GloVe & Text CNN & 0.766 & 0.793 & $+0.027$ \\
+Fine-tuned GloVe & Text CNN & 0.766 & 0.800 & $+0.034$ \\
+Prune 80\% of weights, no retraining & ReLU network & 0.801 & 0.803 & $+0.002$ \\
+Prune 80\% of weights, no retraining & Fine-tuned text CNN & 0.800 & 0.780 & $-0.020$ \\
+ReLU rather than sigmoid & Custom leaf CNN, Val. & 0.763 & 0.943 & $+0.180$ \\
+4 blocks rather than 2 & Custom leaf CNN, Val. & 0.876 & 0.943 & $+0.067$ \\
+Batch 32 rather than 16 & Custom leaf CNN, Val. & 0.913 & 0.943 & $+0.030$ \\
+Keep epoch 10 rather than epoch 1 & Custom leaf CNN, Val. & 0.875 & 0.952 & $+0.077$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:strategy} is the strategy result. Fine-tuned GloVe raises the text CNN from 0.766 to 0.800. Pruning 80\% of the ReLU network leaves the score at 0.803, while the same cut on the fine-tuned text CNN costs 0.020. The leaf CNN gains are on the validation split: ReLU, four blocks, batch 32, and epoch 10. Softmax is the four-class output, so it is not a row.
+
+The leaf test images are the held-out 15\% of the downloaded collection: 105 images in each class, 420 in total. They were not used to choose a setting. Table~\ref{tab:tune} is the full custom-CNN grid behind the leaf rows of Table~\ref{tab:strategy}. The chosen network, trained for 10 epochs, keeps epoch 10.
+
+Table~\ref{tab:leaf} scores that network and the four frozen-trunk ImageNet models once on the 420 test images. EfficientNet-B0 is highest, at macro F1 0.932. The custom CNN is next, at 0.930. MobileNetV2 scores 0.911, VGG16 scores 0.898, and ResNet50 scores 0.895. Wilting is recognised perfectly by every model, with class F1 1.000. The remaining mistakes are among the PlantVillage classes, above all Damaged. These scores do not include Camera Module 3 photographs. That real-world test will be conducted when the models are integrated on the Raspberry Pi.
+
+\begin{table}[t]
+\caption{Custom CNN settings. The metric is validation macro F1.}
+\label{tab:tune}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llc@{}}
+\toprule
+Factor & Setting & Val.\ macro F1 \\
+\midrule
+Activation & ReLU & 0.943 \\
+Activation & Sigmoid & 0.763 \\
+Depth & 2 blocks & 0.876 \\
+Depth & 3 blocks & 0.918 \\
+Depth & 4 blocks & 0.943 \\
+Batch size & 16 & 0.913 \\
+Batch size & 32 & 0.943 \\
+Batch size & 64 & 0.928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Leaf models on the held-out downloaded test images.}
+\label{tab:leaf}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Model & Accuracy & Macro F1 \\
+\midrule
+Custom CNN & 0.931 & 0.930 \\
+VGG16, frozen trunk & 0.898 & 0.898 \\
+ResNet50, frozen trunk & 0.898 & 0.895 \\
+MobileNetV2, frozen trunk & 0.912 & 0.911 \\
+EfficientNet-B0, frozen trunk & 0.931 & 0.932 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Error Analysis and Key Findings}
+The best sentiment model is balanced: 196 negative tweets are called positive and 192 positive tweets are called negative. On the 487 test tweets that contain a negation word, TF reaches accuracy 0.797 and IDF reaches 0.791. Mean Word2Vec and mean GloVe fall to 0.717. The scratch convolutional network scores 0.737 on this slice, and the fine-tuned GloVe network scores 0.780. Word order helps only after the embedding already carries sentiment. High-confidence IDF mistakes are mixed or weakly labelled. Several gold labels disagree with the visible sentence, including complaints that contain a positive phrase and positive tweets that open with a negation. That label noise is a ceiling: the best model is already at 0.806, and the remaining errors are not solved by a larger network.
+
+Three sentiment findings follow. The representation family matters more than the weighting inside that family. A linear model on n-grams is enough, once transfer is removed from the convolutional network. Pruning and L1 regularisation show that the fitted decision uses a small part of the available weights.
+
+On the 420 downloaded test images, every leaf model scores class F1 1.000 on Wilting. The soybean field photographs do not look like the PlantVillage leaves, so the models can separate Wilting by the kind of photograph. The remaining errors are inside PlantVillage. EfficientNet-B0, the highest model, has Damaged F1 0.872, Healthy F1 0.904, and Yellowing F1 0.951. ResNet50 recalls only 0.695 of Damaged. A later Camera Module 3 test, after Raspberry Pi integration, is the check on whether these scores survive a new camera, light, and background.
+
+\FloatBarrier
+\section{Conclusions}
+Binary sentiment on this Twitter sample is best predicted by an IDF-weighted bag of unigrams and bigrams with L2 logistic regression, at macro F1 0.806 on the untouched test files. TF--IDF, L1 logistic regression, and a small ReLU network are statistically tied with it. Mean-pooled Word2Vec and GloVe lose local phrases. A convolutional network becomes competitive only when it is initialised from GloVe, and it still does not pass the sparse model. Stopword removal harms the score because it deletes negation.
+
+On the held-out downloaded leaf images, EfficientNet-B0 with a frozen ImageNet trunk reaches macro F1 0.932, and the custom CNN trained from scratch reaches 0.930. ReLU, four convolution blocks, and batch size 32 are the chosen custom settings. Softmax remains the four-class output. The soybean images are used under CC BY 4.0 and the PlantVillage images under CC BY-SA 3.0. A real-world test with Raspberry Pi Camera Module 3 photographs will be conducted when the models are integrated on the Raspberry Pi. Future work should keep both current test splits fixed and add that camera test without retraining on it.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

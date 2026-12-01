@@ -4,3 +4,9 @@ __pycache__/
 results_smoke/
 *.pyc
 .DS_Store
+
+# Downloaded images and trained weights. GitHub rejects files over 100 MB.
+ImageProcessing/zenodo_wilt/
+ImageProcessing/dataset_split/
+ImageProcessing/raw_pool/
+*.pth

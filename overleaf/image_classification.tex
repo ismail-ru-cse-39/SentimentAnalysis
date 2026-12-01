@@ -1,0 +1,131 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+
+\begin{document}
+
+\title{Comparing a Custom CNN and ImageNet Models for Four-Class Leaf Condition}
+
+\author{
+\IEEEauthorblockN{Author One}
+\IEEEauthorblockA{Student ID: 00000000\\
+MSc in Applied Artificial Intelligence\\
+South East Technological University\\
+Ireland}
+\and
+\IEEEauthorblockN{Author Two}
+\IEEEauthorblockA{Student ID: 00000000\\
+MSc in Applied Artificial Intelligence\\
+South East Technological University\\
+Ireland}
+}
+
+\maketitle
+
+\begin{abstract}
+This paper compares a convolutional network trained from scratch with four ImageNet models on a four-class leaf task: Healthy, Yellowing, Wilting, and Damaged. The image collection used for the study was indicated by Libor Zachoval. Wilting images are soybean field plots, restricted to expert wilt levels 2, 3, and 4. Healthy, Yellowing, and Damaged leaves come from PlantVillage. Each class is capped at 700 images and split 70/15/15 before any augmentation. On the custom network, one factor changes at a time: hidden activation, depth, batch size, and the number of epochs. Softmax is the four-class output. VGG16, ResNet50, MobileNetV2, and EfficientNet-B0 are then fine-tuned from ImageNet weights. Validation macro F1 selects every setting, and the public test set is scored only after that selection. The soybean record is used under CC BY 4.0 and the PlantVillage images under CC BY-SA 3.0. Photographs from a Raspberry Pi Camera Module 3 will be added when the trained models are integrated on the Raspberry Pi, and the chosen custom CNN and the best pretrained model will be scored on those photographs alone.
+\end{abstract}
+
+\begin{IEEEkeywords}
+leaf condition, convolutional neural networks, transfer learning, ImageNet, Raspberry Pi
+\end{IEEEkeywords}
+
+\section{Introduction and Motivation}
+A leaf photograph can look unhealthy for more than one reason. Yellowing, wilt, spots, and a healthy green leaf are different decisions, and a model that only separates healthy from diseased does not say which condition is present. The practical question is which part of the pipeline changes that decision: the depth and activation of a network trained on these images, or filters that were already learned on ImageNet.
+
+This study answers that question with controlled comparisons. Each experiment changes one factor. The custom network learns its filters from the leaf images. The pretrained networks start from ImageNet \cite{russakovsky2015imagenet} and are adapted to the same four classes. The image collection was indicated by Libor Zachoval. It combines a soybean wilt record \cite{banerjee2023wilt} with PlantVillage leaves \cite{hughes2015plantvillage}. Photographs taken with a Raspberry Pi Camera Module 3 are reserved for a later test, at the point when the models are integrated on the Raspberry Pi.
+
+\section{Experimental Setup}
+The four classes are Healthy, Yellowing, Wilting, and Damaged. Table~\ref{tab:data} states where each class comes from. Wilting uses the Zenodo record \emph{Study of Leaf Wilt in Soybean Plants} \cite{banerjee2023wilt}. That record contains 1{,}892 RGB field-plot images. Expert annotators mark each plot from 0, the least wilt, to 4, the most wilt. The label is stored in the annotation file, not in the file name. This study keeps levels 2, 3, and 4, so the Wilting class is leaves the experts marked as wilted. Healthy keeps PlantVillage labels whose name contains \emph{healthy}. Yellowing keeps labels whose name contains \emph{yellow}. Damaged keeps bacterial spot, early blight, late blight, leaf mold, septoria leaf spot, and spider mites \cite{hughes2015plantvillage}.
+
+\begin{table}[t]
+\caption{Public images. Each class is capped at 700 before the split.}
+\label{tab:data}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Class & Source and rule \\
+\midrule
+Healthy & PlantVillage, label contains \emph{healthy} \\
+Yellowing & PlantVillage, label contains \emph{yellow} \\
+Wilting & Soybean plots, expert level 2, 3, or 4 \\
+Damaged & PlantVillage spot, blight, mold, mites \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each class is capped at 700 images. The cap for the PlantVillage classes is also limited by the number of retained wilt images, so one class cannot dominate the split. The split is 70\% train, 15\% validation, and 15\% test, drawn with seed 42, and it is made before augmentation. Augmentation is applied only in the training loader: horizontal and vertical flips, rotation up to 20 degrees, and mild colour jitter. Every image is resized to $224 \times 224$ and normalised with the ImageNet mean and standard deviation. The validation and test loaders do not augment.
+
+The same public split is used for every model. The notebook downloads both public sources. It does not download camera photographs.
+
+Table~\ref{tab:licences} states the licence of each source. The soybean images and expert levels are Zenodo record 10.5281/zenodo.8256382, released under Creative Commons Attribution 4.0 \cite{banerjee2023wilt}. Reuse requires attribution to Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton. Healthy, Yellowing, and Damaged are PlantVillage leaves. Hughes and Salath\'{e} released that collection under Creative Commons Attribution-ShareAlike 3.0, and they state that an algorithm trained on the images falls under the same licence \cite{hughes2015plantvillage}. The notebook loads the Hugging Face copy \texttt{BrandonFors/Plant-Diseases-PlantVillage-Dataset}. That copy redistributes the PlantVillage images, so this study follows the original CC BY-SA 3.0 terms and cites Hughes and Salath\'{e}. ImageNet photographs are not downloaded. The pretrained models use only the published ImageNet weight checkpoints as a starting point.
+
+\begin{table}[t]
+\caption{Sources and licences. The camera photographs are a separate test set.}
+\label{tab:licences}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.15cm}p{2.15cm}p{2.7cm}@{}}
+\toprule
+Source & Licence & Use in this study \\
+\midrule
+Soybean wilt, Zenodo 8256382 & CC BY 4.0 & Wilting, expert levels 2--4 \\
+PlantVillage & CC BY-SA 3.0 & Healthy, Yellowing, Damaged \\
+Camera Module 3 photographs & Created by this team & Separate sensor test at Raspberry Pi integration \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The image task has two evaluations. The first is the public comparison: a custom CNN trained from scratch against pretrained vision models, including ResNet50. The second uses photographs from the team's own sensor. Those photographs will be taken with a Raspberry Pi Camera Module 3 when the trained models are integrated on the Raspberry Pi. The team will collect about 10 to 15 images for each of Healthy, Yellowing, Wilting, and Damaged, under more than one light and background. The folder name is the label. These are the team's own photographs, so they are not taken from either public source, and they are kept out of training, validation, and the public test split. After the public comparison, the chosen custom CNN and the best pretrained model are scored on this camera set alone.
+
+\section{Methodology}
+The custom network is a stack of convolution, batch normalisation \cite{ioffe2015batchnorm}, a hidden activation, and max-pooling. The channel counts are 32, 64, 128, and 256, and the depth comparison keeps the first 2, 3, or 4 of those blocks. Global average pooling is followed by dropout of 0.4, a linear layer of 128 units with the same activation, and a linear layer of 4 outputs. The network returns logits. Training uses AdamW with learning rate $10^{-3}$ and weight decay $10^{-4}$, and a cosine schedule. Tuning runs use 5 epochs. The chosen network is then trained for 10 epochs, and the epoch with the best validation macro F1 is kept.
+
+Table~\ref{tab:factors} lists the comparisons. Hidden activation is ReLU against sigmoid, at 4 blocks and batch size 32. Depth is then 2, 3, or 4 blocks at the winning activation. Batch size is then 16, 32, or 64 at the winning activation and depth. Softmax is not one of these hidden activations. Cross-entropy applies a log-softmax to the four logits, and the predicted class is the largest probability. A softmax between convolution layers would squash the features, so it is shown only as the output distribution of one test image.
+
+\begin{table}[t]
+\caption{One factor changes in each comparison. The selection metric is validation macro F1.}
+\label{tab:factors}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lp{4.6cm}@{}}
+\toprule
+Factor & Options \\
+\midrule
+Hidden activation & ReLU, sigmoid \\
+Depth & 2, 3, or 4 convolution blocks \\
+Batch size & 16, 32, 64 \\
+Epochs & Best validation epoch of the chosen CNN \\
+ImageNet model & VGG16, ResNet50, MobileNetV2, EfficientNet-B0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The required model comparison holds the data fixed and changes the architecture. The custom CNN is trained from scratch, so its filters come from these leaf images. ResNet50 is the standard pretrained model it is compared with \cite{he2016resnet}. VGG16 \cite{simonyan2015vgg}, MobileNetV2 \cite{sandler2018mobilenet}, and EfficientNet-B0 \cite{tan2019efficientnet} are additional pretrained models on the same split. Each network starts from ImageNet weights. The final classification layer is replaced by four outputs, and the whole network is fine-tuned for 6 epochs at learning rate $3 \times 10^{-4}$. ResNet50 also uses dropout of 0.3 before that layer. VGG16 is trained at batch size 16. The other three use batch size 32. These models keep the depth they were published with. Shortening ResNet50 would no longer be the ImageNet model, so the layer-count comparison stays on the custom network. The same two models that define the comparison, the chosen custom CNN and the best pretrained model, are the models scored later on the Camera Module 3 photographs.
+
+The original custom setting is ReLU, 4 blocks, and batch size 32. The chosen setting is the one with the highest validation macro F1 after the three tuning steps. Both are trained for the same 5-epoch budget so the gain can be read as a change of setting rather than a change of training length. The public test set is then scored once, for that chosen network and for the four ImageNet models. Accuracy and macro F1 are reported. Macro F1 is the selection metric because the four classes are not guaranteed to be the same size after the wilt cap.
+
+\section{Results and Discussion}
+The notebook writes one chart for each comparison: class counts, example leaves, the activation bars, the depth bars, the batch-size bars, the original setting against the chosen setting, the epoch curve of the final custom network, the four-class softmax probabilities of one test image, the test macro F1 of all five final models, and the five confusion matrices. Those files are saved under \texttt{outputs\_vision/}. This paper does not insert test scores, because those scores exist only after that run. The public test table is the file \texttt{model\_comparison.csv} produced by the notebook, and it will be copied here once the run has finished.
+
+What the comparison is able to show is fixed by the design. A higher validation bar for sigmoid, or for fewer blocks, or for another batch size, is a change in the custom network only. The epoch curve then says whether the extra epochs still improve the chosen network or whether an earlier epoch should be kept. The test bar chart is the first time the chosen network and the four ImageNet models are placed on the same untouched images. A pretrained model can score higher because its filters were learned on ImageNet, not because it saw the test leaves during tuning.
+
+Two limits apply to any score on this public split. PlantVillage leaves are often single leaves on a plain background, and they come from several crops. The wilt images are soybean field plots. A model can separate some classes by the look of the photograph rather than by the symptom. The Camera Module 3 set is the check on that limit. Those photographs are taken by the team at Raspberry Pi integration, labelled by folder, and scored only with the chosen custom CNN and the best pretrained model. A drop from the public test score to the camera score is evidence of that change in camera, light, and background. The camera images stay out of every public split.
+
+\FloatBarrier
+\section{Conclusion}
+The leaf study indicated by Libor Zachoval compares a custom CNN, trained from scratch, with ResNet50 and three further ImageNet models on one public split. ReLU against sigmoid, two to four convolution blocks, three batch sizes, and the validation epoch curve are separate settings of the custom CNN. Softmax remains the four-class output. The soybean images are used under CC BY 4.0 and the PlantVillage images under CC BY-SA 3.0, with attribution to the original authors. Photographs from a Raspberry Pi Camera Module 3 will be added when the trained models are integrated on the Raspberry Pi. That camera test scores the chosen custom CNN and the best pretrained model on images taken by the team, and it is kept separate from the public scores.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
