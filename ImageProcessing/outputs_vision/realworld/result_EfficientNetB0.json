@@ -1,0 +1,187 @@
+{
+  "model": "EfficientNetB0",
+  "checkpoint": "EfficientNetB0.pth",
+  "status": "ok",
+  "device": "mps",
+  "n": 13,
+  "counts": {
+    "Damaged": 0,
+    "Healthy": 9,
+    "Wilting": 1,
+    "Yellowing": 3
+  },
+  "classes_present": [
+    "Healthy",
+    "Wilting",
+    "Yellowing"
+  ],
+  "accuracy": 0.15384615384615385,
+  "macro_f1": 0.12121212121212122,
+  "per_class_f1": {
+    "Healthy": 0.36363636363636365,
+    "Wilting": 0.0,
+    "Yellowing": 0.0
+  },
+  "confusion": [
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Damaged",
+      "count": 0
+    },
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Healthy",
+      "count": 0
+    },
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Yellowing",
+      "count": 0
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "count": 7
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Healthy",
+      "count": 2
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Yellowing",
+      "count": 0
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Damaged",
+      "count": 1
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Healthy",
+      "count": 0
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Yellowing",
+      "count": 0
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "count": 3
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Healthy",
+      "count": 0
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Yellowing",
+      "count": 0
+    }
+  ],
+  "predictions": [
+    {
+      "filename": "IMG-20261201-WA0004.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.659439"
+    },
+    {
+      "filename": "IMG-20261201-WA0005.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.374771"
+    },
+    {
+      "filename": "IMG-20261201-WA0006.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.420427"
+    },
+    {
+      "filename": "IMG-20261201-WA0010.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.701001"
+    },
+    {
+      "filename": "IMG-20261201-WA0011.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.529855"
+    },
+    {
+      "filename": "IMG-20261201-WA0012.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.434795"
+    },
+    {
+      "filename": "IMG-20261201-WA0014.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Healthy",
+      "confidence": "0.413075"
+    },
+    {
+      "filename": "IMG-20261201-WA0015.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Healthy",
+      "confidence": "0.381082"
+    },
+    {
+      "filename": "IMG-20261201-WA0017.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.571649"
+    },
+    {
+      "filename": "IMG-20261201-WA0003.jpg",
+      "true_class": "Wilting",
+      "predicted_class": "Damaged",
+      "confidence": "0.672200"
+    },
+    {
+      "filename": "IMG-20261201-WA0008.jpg",
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "confidence": "0.656642"
+    },
+    {
+      "filename": "IMG-20261201-WA0009.jpg",
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "confidence": "0.845958"
+    },
+    {
+      "filename": "IMG-20261201-WA0016.jpg",
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "confidence": "0.782654"
+    }
+  ]
+}

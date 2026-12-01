@@ -1,0 +1,6 @@
+model,status,n,accuracy,macro_f1,classes_present,f1_Damaged,f1_Healthy,f1_Wilting,f1_Yellowing,n_Damaged,n_Healthy,n_Wilting,n_Yellowing,device,error
+CustomCNN,ok,12,0.250000,0.250000,Healthy Yellowing,,0.500000,,0.000000,0,9,0,3,mps,
+VGG16,ok,12,0.166667,0.181818,Healthy Yellowing,,0.363636,,0.000000,0,9,0,3,mps,
+ResNet50,ok,12,0.250000,0.250000,Healthy Yellowing,,0.500000,,0.000000,0,9,0,3,mps,
+MobileNetV2,ok,12,0.750000,0.500000,Healthy Yellowing,,1.000000,,0.000000,0,9,0,3,mps,
+EfficientNetB0,ok,12,0.166667,0.181818,Healthy Yellowing,,0.363636,,0.000000,0,9,0,3,mps,

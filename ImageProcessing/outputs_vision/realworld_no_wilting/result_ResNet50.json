@@ -1,0 +1,179 @@
+{
+  "model": "ResNet50",
+  "checkpoint": "ResNet50.pth",
+  "status": "ok",
+  "device": "mps",
+  "n": 12,
+  "counts": {
+    "Damaged": 0,
+    "Healthy": 9,
+    "Wilting": 0,
+    "Yellowing": 3
+  },
+  "classes_present": [
+    "Healthy",
+    "Yellowing"
+  ],
+  "accuracy": 0.25,
+  "macro_f1": 0.25,
+  "per_class_f1": {
+    "Healthy": 0.5,
+    "Yellowing": 0.0
+  },
+  "confusion": [
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Damaged",
+      "count": 0
+    },
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Healthy",
+      "count": 0
+    },
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Damaged",
+      "predicted_class": "Yellowing",
+      "count": 0
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "count": 1
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Healthy",
+      "count": 3
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Healthy",
+      "predicted_class": "Yellowing",
+      "count": 5
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Damaged",
+      "count": 0
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Healthy",
+      "count": 0
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Wilting",
+      "predicted_class": "Yellowing",
+      "count": 0
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "count": 3
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Healthy",
+      "count": 0
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Wilting",
+      "count": 0
+    },
+    {
+      "true_class": "Yellowing",
+      "predicted_class": "Yellowing",
+      "count": 0
+    }
+  ],
+  "predictions": [
+    {
+      "filename": "IMG-20261201-WA0004.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Healthy",
+      "confidence": "0.299926"
+    },
+    {
+      "filename": "IMG-20261201-WA0005.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Damaged",
+      "confidence": "0.302631"
+    },
+    {
+      "filename": "IMG-20261201-WA0006.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Healthy",
+      "confidence": "0.334598"
+    },
+    {
+      "filename": "IMG-20261201-WA0010.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Yellowing",
+      "confidence": "0.333898"
+    },
+    {
+      "filename": "IMG-20261201-WA0011.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Yellowing",
+      "confidence": "0.296949"
+    },
+    {
+      "filename": "IMG-20261201-WA0012.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Healthy",
+      "confidence": "0.324444"
+    },
+    {
+      "filename": "IMG-20261201-WA0014.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Yellowing",
+      "confidence": "0.308771"
+    },
+    {
+      "filename": "IMG-20261201-WA0015.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Yellowing",
+      "confidence": "0.292955"
+    },
+    {
+      "filename": "IMG-20261201-WA0017.jpg",
+      "true_class": "Healthy",
+      "predicted_class": "Yellowing",
+      "confidence": "0.302640"
+    },
+    {
+      "filename": "IMG-20261201-WA0008.jpg",
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "confidence": "0.615981"
+    },
+    {
+      "filename": "IMG-20261201-WA0009.jpg",
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "confidence": "0.526127"
+    },
+    {
+      "filename": "IMG-20261201-WA0016.jpg",
+      "true_class": "Yellowing",
+      "predicted_class": "Damaged",
+      "confidence": "0.425770"
+    }
+  ]
+}

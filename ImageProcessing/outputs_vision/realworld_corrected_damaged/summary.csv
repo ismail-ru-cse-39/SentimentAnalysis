@@ -1,0 +1,6 @@
+model,status,n,accuracy,macro_f1,classes_present,f1_Damaged,f1_Healthy,f1_Wilting,f1_Yellowing,n_Damaged,n_Healthy,n_Wilting,n_Yellowing,device,error
+CustomCNN,ok,12,0.500000,0.750000,Damaged Healthy,1.000000,0.500000,,,3,9,0,0,rescore,
+VGG16,ok,12,0.416667,0.610390,Damaged Healthy,0.857143,0.363636,,,3,9,0,0,rescore,
+ResNet50,ok,12,0.500000,0.678571,Damaged Healthy,0.857143,0.500000,,,3,9,0,0,rescore,
+MobileNetV2,ok,12,1.000000,1.000000,Damaged Healthy,1.000000,1.000000,,,3,9,0,0,rescore,
+EfficientNetB0,ok,12,0.416667,0.412587,Damaged Healthy,0.461538,0.363636,,,3,9,0,0,rescore,

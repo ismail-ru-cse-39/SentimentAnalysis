@@ -1,0 +1,13 @@
+filename,true_class,predicted_class,confidence
+IMG-20261201-WA0004.jpg,Healthy,Healthy,0.299926
+IMG-20261201-WA0005.jpg,Healthy,Damaged,0.302631
+IMG-20261201-WA0006.jpg,Healthy,Healthy,0.334598
+IMG-20261201-WA0010.jpg,Healthy,Yellowing,0.333898
+IMG-20261201-WA0011.jpg,Healthy,Yellowing,0.296949
+IMG-20261201-WA0012.jpg,Healthy,Healthy,0.324444
+IMG-20261201-WA0014.jpg,Healthy,Yellowing,0.308771
+IMG-20261201-WA0015.jpg,Healthy,Yellowing,0.292955
+IMG-20261201-WA0017.jpg,Healthy,Yellowing,0.302640
+IMG-20261201-WA0008.jpg,Damaged,Damaged,0.615981
+IMG-20261201-WA0009.jpg,Damaged,Damaged,0.526127
+IMG-20261201-WA0016.jpg,Damaged,Damaged,0.425770
