@@ -14,7 +14,7 @@ On tweets, the useful change is the representation family. IDF with L2 logistic 
 
 On leaves, a custom CNN trained from scratch reaches macro F1 **0.930**. EfficientNet-B0 with a frozen ImageNet trunk reaches **0.932**. The setting that moved the custom network was ReLU rather than sigmoid. The perfect score on Wilting is not evidence that the model understands wilt: the soybean photographs do not look like the PlantVillage photographs.
 
-The Camera Module 3 photographs are not in these scores. They will be taken when the models are integrated on the Raspberry Pi, and they will not be used for training.
+The Raspberry Pi Camera Module photographs are a separate scored set, with no retraining. Thirteen photographs: 9 Healthy, 3 Damaged, and 1 Wilting. The final 12 remove only the Wilting photograph. On the 13, macro F1 runs from **0.264** to **0.619**. MobileNetV2 is highest. Every model misses the Wilting photograph. After it is removed, MobileNetV2 reaches **1.000**. That rise is the missed class leaving the average.
 
 ## How to share the five minutes
 
@@ -23,13 +23,13 @@ Speak at a calm pace. If you are running long, cut examples, not numbers.
 | Slide | Time | Job of the slide |
 | --- | ---: | --- |
 | 1. Title | 0:20 | Name the two scores and the rule |
-| 2. Comparison rule | 0:40 | Sample sizes, and say the Pi photos are later |
+| 2. Comparison rule | 0:40 | Sample sizes, and say the camera set is scored separately |
 | 3. Sentiment representations | 0:45 | IDF is highest; the gap is noise; stopwords stay |
 | 4. Sentiment strategies | 0:50 | GloVe is the real gain; pruning and L1 show spare weights |
 | 5. Leaf data and models | 0:45 | Source, licence, and frozen trunks |
 | 6. Leaf gains and test rank | 0:45 | Validation chooses; test is scored once |
-| 7. Errors | 0:45 | Negation, label noise, and the Wilting warning |
-| 8. Close | 0:35 | Three findings, then the Pi test |
+| 7. Errors | 0:50 | Negation, the Wilting warning, then the camera miss |
+| 8. Close | 0:40 | Three findings, then the camera table |
 | Buffer | 0:30 | A pause, or the first question |
 
 If two people present, a clean split is slides 1–4 and slides 5–8. Hand over at the end of slide 4 with: “The same rule on the leaf images gives a different result.” The second speaker starts at slide 5.
@@ -56,7 +56,7 @@ Say this:
 >
 > For sentiment we drew 50,000 tweets per class from the module-supplied corpus. Ten thousand tweets chose the settings. The reported score uses the full test files: 1,000 positive and 998 negative tweets.
 >
-> For leaves we capped each class at 700 images and split 70, 15, 15 before any augmentation. The 420 test images are downloaded images. Our own Camera Module 3 photographs are a later test, at Raspberry Pi integration. They are not in these scores.
+> For leaves we capped each class at 700 images and split 70, 15, 15 before any augmentation. The 420 test images are downloaded images. The Raspberry Pi Camera Module photographs are scored afterwards, with no retraining. They did not choose any setting.
 
 Why this slide matters: the marking looks for a fair experiment, not for the longest model list. “One factor, validation first, test once” is the sentence to leave in the room.
 
@@ -107,7 +107,7 @@ Say this:
 
 Say “frozen trunk” out loud. If you say “we fine-tuned ResNet,” the result is no longer the experiment you ran.
 
-Licence sentence if asked: soybean reuse requires attribution to Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton. Hughes and Salathé released PlantVillage under CC BY-SA 3.0 and state that an algorithm trained on the images falls under the same licence. ImageNet photographs were not downloaded. The Pi photographs will be created by the team.
+Licence sentence if asked: soybean reuse requires attribution to Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton. Hughes and Salathé released PlantVillage under CC BY-SA 3.0 and state that an algorithm trained on the images falls under the same licence. ImageNet photographs were not downloaded. The Raspberry Pi Camera Module photographs were taken by the team.
 
 Damaged is bacterial spot, early blight, late blight, leaf mold, septoria, and spider mites. Yellowing is any PlantVillage label containing “yellow.” Healthy is any label containing “healthy.”
 
@@ -127,17 +127,19 @@ Say this:
 
 > The best sentiment model is balanced: 196 negative tweets called positive, and 192 positive tweets called negative. On 487 test tweets that contain a negation word, TF reaches 0.797 and IDF reaches 0.791. Mean embeddings fall to 0.717. The fine-tuned CNN reaches 0.780 on that slice, so word order helps only after the embedding already carries sentiment. Some gold labels disagree with the sentence. That label noise is a ceiling. The best model is already at 0.806.
 >
-> On the leaves, every model scores class F1 1.000 on Wilting. We do not treat that as success. The soybean field photographs do not look like the PlantVillage leaves, so a model can separate Wilting by the kind of photograph. The remaining errors are inside PlantVillage. EfficientNet-B0 has Damaged F1 0.872, Healthy 0.904, and Yellowing 0.951. ResNet50 recalls only 0.695 of Damaged.
+> On the downloaded leaves, every model scores class F1 1.000 on Wilting. We do not treat that as success. The soybean field photographs do not look like the PlantVillage leaves, so a model can separate Wilting by the kind of photograph. The remaining errors are inside PlantVillage. EfficientNet-B0 has Damaged F1 0.872, Healthy 0.904, and Yellowing 0.951. ResNet50 recalls only 0.695 of Damaged.
+>
+> The camera set is the check. On 13 Raspberry Pi Camera Module photographs, every model misses the Wilting photograph. MobileNetV2 macro F1 is 0.619. Without the Wilting photograph it is 1.000.
 
-This is the slide that shows judgement. Do not apologise for the Wilting score, and do not boast about it. Call it a limit of the mixed collection.
+This is the slide that shows judgement. Do not apologise for the public Wilting score, and do not boast about it. Call it a limit of the mixed collection. The camera result is where that limit shows up.
 
 ### Slide 8 — Close
 
 Say this:
 
-> Three findings. For this Twitter sample, the representation family matters more than the weighting inside it, and a linear model on n-grams is enough. Transfer makes the convolutional network competitive, and pruning shows that most of the fitted neural weights are unused. On the downloaded leaf images, EfficientNet-B0 and the custom CNN are a near tie, at 0.932 and 0.930, after ReLU, four blocks, and batch 32 were selected on validation.
+> Three findings. For this Twitter sample, the representation family matters more than the weighting inside it, and a linear model on n-grams is enough. Transfer makes the convolutional network competitive, and pruning shows that most of the fitted neural weights are unused. On the downloaded leaf images, EfficientNet-B0 and the custom CNN are a near tie, at 0.932 and 0.930. On the camera photographs that ranking reverses.
 >
-> The next measurement is a Raspberry Pi Camera Module 3 test: about 10 to 15 photographs per class, under more than one light and background, kept out of training, and scored when the models are integrated on the Pi.
+> Point at the MobileNetV2 row. Thirteen photographs: 9 Healthy, 3 Damaged, 1 Wilting. Macro F1 is 0.619 for MobileNetV2, 0.500 for the custom CNN, 0.452 for ResNet50, 0.371 for VGG16, and 0.264 for EfficientNet-B0. The final column removes only the Wilting photograph. Those macro F1 scores become 1.000, 0.750, 0.679, 0.610, and 0.413. Accuracy rises because the missed photograph leaves the count. Macro F1 rises because a class scored 0 leaves the average.
 >
 > Thank you. We can take questions.
 
@@ -178,10 +180,24 @@ Leaves:
 | VGG16, test | 0.898 |
 | ResNet50, test | 0.895 |
 
+Raspberry Pi Camera Module, no retraining. Accuracy, then macro F1.
+
+| Model | 13 photos | Final 12 |
+| --- | ---: | ---: |
+| MobileNetV2 | 0.923 / 0.619 | 1.000 / 1.000 |
+| Custom CNN | 0.462 / 0.500 | 0.500 / 0.750 |
+| ResNet50 | 0.462 / 0.452 | 0.500 / 0.679 |
+| VGG16 | 0.385 / 0.371 | 0.417 / 0.610 |
+| EfficientNet-B0 | 0.385 / 0.264 | 0.417 / 0.413 |
+
+The 13-photo set is 9 Healthy, 3 Damaged, and 1 Wilting. The final set removes only the Wilting photograph.
+
 ## What you must not claim
 
 - Do not say the pretrained leaf models were fine-tuned. The trunks were frozen because full fine-tuning did not fit in memory. Only the new four-class layer was trained.
-- Do not say the Pi photographs have been scored. They have not been taken for this result. The reported leaf score is the 420 downloaded test images.
+- Do not call the camera photographs phone photographs. They are Raspberry Pi Camera Module photographs.
+- Do not say removing the Wilting photograph made the model better. Every model missed it. The models were not retrained.
+- The camera set is 9 Healthy, 3 Damaged, and 1 Wilting.
 - Do not say IDF is significantly better than TF–IDF. The gap is 0.007 and the standard error is about 0.009.
 - Do not say Wilting is solved. Class F1 1.000 is consistent with the model separating field photographs from studio leaves.
 - Do not put softmax in the hidden layers. Cross-entropy applies a log-softmax to the four logits. The hidden-layer comparison is ReLU against sigmoid.
@@ -218,8 +234,11 @@ Yes in the splits we built. Sentiment test is 1,000 and 998. Each leaf class has
 **What is macro F1?**
 The unweighted mean of the per-class F1 scores. A model cannot look strong by being perfect on Wilting and ignoring Damaged. The per-class numbers on slide 7 are there for that reason.
 
-**What happens next, and what would make the leaf result fail?**
-Ten to fifteen Camera Module 3 photographs per class, more than one light and more than one background, labelled by the folder name, kept out of training. If the Wilting score falls on those photographs, the current 1.000 was the photograph style.
+**What did the Raspberry Pi photographs show?**
+Thirteen photographs, scored with no retraining: 9 Healthy, 3 Damaged, and 1 Wilting. Every model called the three Damaged photographs Damaged. Every model missed the Wilting photograph, so its class score is 0. Macro F1 is 0.619 for MobileNetV2, 0.500 for the custom CNN, 0.452 for ResNet50, 0.371 for VGG16, and 0.264 for EfficientNet-B0. EfficientNet-B0, best on the 420 downloaded images, is the weakest on this set.
+
+**Why does the score rise when the Wilting photograph is removed?**
+The models do not change. That one missed photograph leaves the count, so accuracy rises. Macro F1 rises because a class that every model scored 0 on leaves the average. MobileNetV2 goes from 12 of 13 correct to 12 of 12.
 
 ## Recording practicalities
 

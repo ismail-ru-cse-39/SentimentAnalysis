@@ -158,7 +158,7 @@ def build():
         "Every number in this talk was measured after the setting had already been chosen. "
         "The two headline scores are IDF with L2 logistic regression at macro F1 0.806 on 1,998 test tweets, "
         "and EfficientNet-B0 at 0.932 on 420 held-out leaf images. "
-        "Replace the author names with your own names before you record. About 20 seconds."
+        "The names on the slide are Md Ismail Hossain and A.S.S.M.Q-E-Elahy. About 20 seconds."
     ))
 
     # 2. Rule
@@ -189,7 +189,7 @@ def build():
              15, False, INK)
     add_text(s, Inches(6.97), Inches(4.38), Inches(5.6), Inches(0.3), "LEAVES", 13, True, TEAL)
     add_text(s, Inches(6.97), Inches(4.75), Inches(5.6), Inches(1.75),
-             "Collection indicated by Libor Zachoval.\n700 images per class, then 70 / 15 / 15.\nTest: 105 images in each of 4 classes.\nAugmentation is training only.\nPi photographs are not in this score.",
+             "Collection indicated by Libor Zachoval.\n700 images per class, then 70 / 15 / 15.\nTest: 105 images in each of 4 classes.\nAugmentation is training only.\nCamera Module photos scored separately.",
              15, False, INK)
     footer(s, 2)
     notes(s, (
@@ -199,8 +199,9 @@ def build():
         "Give the sample sizes. Sentiment training pool is 399,000 per class; we drew 50,000 per class. "
         "Ten thousand tweets are validation only. The reported score uses every test tweet, 1,998. "
         "Leaves are capped at 700 per class and split before augmentation. "
-        "Say explicitly that the 420 test images are downloaded images, and the Camera Module 3 photographs "
-        "will be taken later, when the models are integrated on the Raspberry Pi. They are not in these results. About 40 seconds."
+        "Say explicitly that the 420 test images are downloaded images. "
+        "The Raspberry Pi Camera Module photographs are a separate set: 13 photographs, scored with no retraining. "
+        "They are not used to choose a setting. About 40 seconds."
     ))
 
     # 3. Sentiment representations
@@ -393,10 +394,10 @@ def build():
              16, False, INK)
     add_text(s, Inches(7.1), Inches(1.4), Inches(5.5), Inches(0.35), "LEAVES", 13, True, TEAL)
     add_text(s, Inches(7.1), Inches(1.85), Inches(5.5), Inches(4.5),
-             "Every model scores class F1 1.000\non Wilting.\n\n"
-             "Soybean field photographs do not\nlook like PlantVillage leaves, so the\nmodel can separate Wilting by the\nkind of photograph.\n\n"
-             "EfficientNet-B0: Damaged 0.872,\nHealthy 0.904, Yellowing 0.951.\nResNet50 recalls 0.695 of Damaged.",
-             16, False, INK)
+             "On the 420 downloaded images, every\nmodel scores class F1 1.000 on Wilting.\nThe field photographs do not look like\nthe PlantVillage leaves.\n\n"
+             "EfficientNet-B0: Damaged 0.872,\nHealthy 0.904, Yellowing 0.951.\n\n"
+             "On 13 Camera Module photographs\nevery model misses Wilting.\nMobileNetV2 macro F1 is 0.619.\nWithout that photo it is 1.000.",
+             15, False, INK)
     footer(s, 7)
     notes(s, (
         "This is the slide that shows you understand the numbers. "
@@ -410,7 +411,8 @@ def build():
         "The soybean plots are outdoor field photographs and PlantVillage leaves are on a plain background. "
         "A model can detect the kind of photograph. The remaining mistakes are inside PlantVillage, above all Damaged. "
         "EfficientNet Damaged F1 is 0.872, Healthy 0.904, Yellowing 0.951. ResNet50 recalls only 0.695 of Damaged. "
-        "The Camera Module 3 test is the check on whether any of this survives a new camera, light, and background. About 45 seconds."
+        "Then the camera check. On 13 Raspberry Pi Camera Module photographs, no retraining, every model misses the one Wilting photograph. "
+        "MobileNetV2 macro F1 is 0.619 with the Wilting photograph and 1.000 after it is removed. About 50 seconds."
     ))
 
     # 8. Close
@@ -418,28 +420,42 @@ def build():
     background(s)
     title(s, "What we would defend")
     findings = [
-        ("01", "Sparse tweets", "IDF with L2 logistic regression, macro F1 0.806. TF–IDF, L1, and the ReLU network are tied with it. The embedding family is the loss."),
-        ("02", "Transfer, then a limit", "GloVe makes the text CNN competitive, 0.800. Batch norm does nothing. Pruning shows most neural weights are unused."),
-        ("03", "Leaves are a near tie", "EfficientNet-B0 at 0.932, custom CNN at 0.930. ReLU, four blocks, and batch 32 are the choices that moved validation F1."),
+        ("01", "Sparse tweets", "IDF with L2 logistic regression, macro F1 0.806. The embedding family is the loss, not the weighting inside it."),
+        ("02", "Transfer, then a limit", "GloVe lifts the text CNN to 0.800. It still does not pass IDF. Most of the fitted neural weights can be removed."),
+        ("03", "Public leaves, then the camera", "EfficientNet-B0 is 0.932 on 420 downloaded images and 0.264 on the 13 camera photographs. MobileNetV2 leads that set, at 0.619."),
     ]
     for i, (n, head, body) in enumerate(findings):
-        y = Inches(1.2 + i * 1.45)
-        rect(s, Inches(0.48), y, Inches(12.35), Inches(1.32), WHITE, LINE)
-        add_text(s, Inches(0.7), y + Inches(0.28), Inches(0.8), Inches(0.7), n, 22, True, TEAL)
-        add_text(s, Inches(1.7), y + Inches(0.18), Inches(10.7), Inches(0.4), head, 18, True, NAVY)
-        add_text(s, Inches(1.7), y + Inches(0.62), Inches(10.7), Inches(0.55), body, 15, False, INK)
-    add_text(s, Inches(0.48), Inches(5.65), Inches(12.3), Inches(1.15),
-             "Next measurement: Raspberry Pi Camera Module 3, about 10 to 15 photographs per class, under more than one light and background.\n"
-             "Those images stay out of training, validation, and this test split. The real-world test is run when the models are integrated on the Pi.",
-             16, False, INK)
+        y = Inches(1.05 + i * 1.05)
+        rect(s, Inches(0.48), y, Inches(12.35), Inches(0.96), WHITE, LINE)
+        add_text(s, Inches(0.68), y + Inches(0.16), Inches(0.7), Inches(0.6), n, 20, True, TEAL)
+        add_text(s, Inches(1.5), y + Inches(0.08), Inches(11.0), Inches(0.32), head, 16, True, NAVY)
+        add_text(s, Inches(1.5), y + Inches(0.42), Inches(11.0), Inches(0.46), body, 14, False, INK)
+    add_text(s, Inches(0.48), Inches(4.22), Inches(12.3), Inches(0.42),
+             "Raspberry Pi Camera Module, no retraining. Thirteen photos: 9 Healthy, 3 Damaged, 1 Wilting. The final column removes only the Wilting photograph.",
+             14, False, MUTED)
+    add_table(
+        s, Inches(0.48), Inches(4.68), Inches(12.35), Inches(2.25),
+        ["Model", "13 Acc.", "13 Macro F1", "Final Acc.", "Final Macro F1"],
+        [
+            ["Custom CNN", "0.462", "0.500", "0.500", "0.750"],
+            ["VGG16, frozen", "0.385", "0.371", "0.417", "0.610"],
+            ["ResNet50, frozen", "0.462", "0.452", "0.500", "0.679"],
+            ["MobileNetV2, frozen", "0.923", "0.619", "1.000", "1.000"],
+            ["EfficientNet-B0, frozen", "0.385", "0.264", "0.417", "0.413"],
+        ],
+        [Inches(3.15), Inches(2.3), Inches(2.3), Inches(2.3), Inches(2.3)],
+        highlight=3,
+    )
     footer(s, 8)
     notes(s, (
         "Close on three sentences you can say without the slides. "
         "First, for this Twitter sample the representation family matters and the weighting inside it does not. A linear model on n-grams is enough. "
         "Second, transfer learning is useful as an initialisation. It does not justify replacing the sparse classifier, and most of the fitted neural weights can be removed. "
-        "Third, on the downloaded leaf images the scratch network ties the best frozen EfficientNet head, but the perfect Wilting score is a warning about the mixed photograph styles. "
-        "End with the future test, not a new model: Camera Module 3 photographs, taken at Raspberry Pi integration, kept out of training, and scored without retraining. "
-        "Stop. Ask for questions. About 35 seconds. The whole talk is about four and a half minutes, which leaves room inside the five-minute recording."
+        "Third, the downloaded leaf test is a near tie, but the camera set is not. "
+        "On 13 Raspberry Pi Camera Module photographs, macro F1 runs from 0.264 for EfficientNet-B0 to 0.619 for MobileNetV2. "
+        "Every model misses the Wilting photograph. Removing only that photograph leaves 9 Healthy and 3 Damaged, and MobileNetV2 reaches 1.000. "
+        "The rise is the missed class leaving the average, not a better model. "
+        "Stop. Ask for questions. About 40 seconds. The whole talk stays inside five minutes."
     ))
 
     out = "/Users/ismailhossain/Desktop/SETU_Study/PracticalMachineLearning/projects/jointProject/SentimentAnalysis/presentation/PML_presentation.pptx"
