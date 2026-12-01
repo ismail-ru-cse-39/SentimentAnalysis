@@ -158,7 +158,10 @@ def build():
         "Every number in this talk was measured after the setting had already been chosen. "
         "The two headline scores are IDF with L2 logistic regression at macro F1 0.806 on 1,998 test tweets, "
         "and EfficientNet-B0 at 0.932 on 420 held-out leaf images. "
-        "The names on the slide are Md Ismail Hossain and A.S.S.M.Q-E-Elahy. About 20 seconds."
+        "The names on the slide are Md Ismail Hossain and A.S.S.M.Q-E-Elahy. About 20 seconds. "
+        "If asked why these two numbers: they are the test scores after validation had already chosen the setting. "
+        "The sentiment improvement worth defending is fine-tuned GloVe, plus 0.034, and it still trails IDF. "
+        "The leaf improvement worth defending is ReLU rather than sigmoid, plus 0.180 on validation."
     ))
 
     # 2. Rule
@@ -201,7 +204,9 @@ def build():
         "Leaves are capped at 700 per class and split before augmentation. "
         "Say explicitly that the 420 test images are downloaded images. "
         "The Raspberry Pi Camera Module photographs are a separate set: 13 photographs, scored with no retraining. "
-        "They are not used to choose a setting. About 40 seconds."
+        "They are not used to choose a setting. About 40 seconds. "
+        "If asked why one factor at a time: a gap can then be attributed to that factor. "
+        "The impact is a fair comparison. It is not, by itself, a higher score."
     ))
 
     # 3. Sentiment representations
@@ -246,7 +251,10 @@ def build():
         "Do not claim IDF is significantly better. Say the gap of 0.007 is inside a binomial standard error of about 0.009. "
         "Then contrast the family: mean Word2Vec and mean GloVe are both 0.746. "
         "Explain why in one sentence: a mean vector adds not and bad together, and a bigram can keep not bad as one feature. "
-        "The stopword card is the preprocessing result. Full cleaning stays near 0.801. Deleting stopwords falls to 0.759, a loss of 0.043, because words such as not are removed. About 45 seconds."
+        "The stopword card is the preprocessing result. Full cleaning stays near 0.801. Deleting stopwords falls to 0.759, a loss of 0.043, because words such as not are removed. About 45 seconds. "
+        "Why IDF: with the classifier locked, it is the highest measured weighting, 0.806. "
+        "The gain over bag-of-words is 0.007 and is inside noise, so the family is the result, not the weighting. "
+        "Why the embeddings lose: a mean vector adds not and bad together. The impact is 0.746, a loss of 0.060."
     ))
 
     # 4. Sentiment strategies
@@ -290,7 +298,10 @@ def build():
         "Test score is 0.766 from scratch and 0.766 with batch normalisation. Batch norm adds nothing on these short tweets. "
         "Frozen GloVe reaches 0.793. Fine-tuning reaches 0.800. That is the sentiment gain. "
         "Pruning is after training, with no retraining. The ReLU network stays at 0.803 after 80 percent of its weights are removed. "
-        "The fine-tuned CNN stays at 0.800 through 20 percent, 0.802 at 50 percent, and falls to 0.780 at 80 percent. About 50 seconds."
+        "The fine-tuned CNN stays at 0.800 through 20 percent, 0.802 at 50 percent, and falls to 0.780 at 80 percent. About 50 seconds. "
+        "The improvement to defend on this slide is fine-tuned GloVe, plus 0.034, from 0.766 to 0.800. It still does not pass IDF. "
+        "L1 gains 0.003 and keeps 4,555 of 20,000 weights. Pruning the ReLU network gains 0.002 at an 80 percent cut. "
+        "Batch norm does not change 0.766. Naive Bayes loses 0.027. The ReLU network ties L2 at 0.801."
     ))
 
     # 5. Leaf setup
@@ -329,7 +340,9 @@ def build():
         "VGG16, MobileNetV2, and EfficientNet-B0 are extra models on the same split. "
         "Be precise: we did not fine-tune the trunks. Full fine-tuning did not fit in the available memory. "
         "The trunk stays frozen, in evaluation mode, and only the new four-class layer is trained for 6 epochs. "
-        "Softmax is applied by the loss to the four logits. It is the output, not an alternative to ReLU in the hidden layers. About 45 seconds."
+        "Softmax is applied by the loss to the four logits. It is the output, not an alternative to ReLU in the hidden layers. About 45 seconds. "
+        "Why the trunk is frozen: full fine-tuning did not fit in memory, so these scores are head-training scores. "
+        "Why levels 2 to 4: the class is then leaves the experts marked as wilted, not a healthy plot."
     ))
 
     # 6. Leaf results
@@ -377,7 +390,9 @@ def build():
         "Only then do we score the 420 test images. EfficientNet-B0 is 0.932. The custom CNN is 0.930. "
         "MobileNetV2 is 0.911, VGG16 is 0.898, ResNet50 is 0.895. "
         "The sentence to land: a network trained from scratch on these leaves matches the best frozen ImageNet head. "
-        "Do not call the pretrained numbers full fine-tuning. About 45 seconds."
+        "Do not call the pretrained numbers full fine-tuning. About 45 seconds. "
+        "The validation improvements are ReLU plus 0.180, four blocks plus 0.067, batch 32 plus 0.030, and epoch 10 plus 0.077. "
+        "The test impact is a near tie: EfficientNet-B0 0.932 and the custom CNN 0.930. Batch 64 is worse than batch 32, so larger was not better."
     ))
 
     # 7. Errors
@@ -396,7 +411,7 @@ def build():
     add_text(s, Inches(7.1), Inches(1.85), Inches(5.5), Inches(4.5),
              "On the 420 downloaded images, every\nmodel scores class F1 1.000 on Wilting.\nThe field photographs do not look like\nthe PlantVillage leaves.\n\n"
              "EfficientNet-B0: Damaged 0.872,\nHealthy 0.904, Yellowing 0.951.\n\n"
-             "On 13 Camera Module photographs\nevery model misses Wilting.\nMobileNetV2 macro F1 is 0.619.\nWithout that photo it is 1.000.",
+             "On 13 Camera Module photographs\nevery model misses Wilting.\nThat one miss holds the average\ndown. The other photographs\nsit higher.",
              15, False, INK)
     footer(s, 7)
     notes(s, (
@@ -411,8 +426,11 @@ def build():
         "The soybean plots are outdoor field photographs and PlantVillage leaves are on a plain background. "
         "A model can detect the kind of photograph. The remaining mistakes are inside PlantVillage, above all Damaged. "
         "EfficientNet Damaged F1 is 0.872, Healthy 0.904, Yellowing 0.951. ResNet50 recalls only 0.695 of Damaged. "
-        "Then the camera check. On 13 Raspberry Pi Camera Module photographs, no retraining, every model misses the one Wilting photograph. "
-        "MobileNetV2 macro F1 is 0.619 with the Wilting photograph and 1.000 after it is removed. About 50 seconds."
+        "Then the camera photographs. On 13 Raspberry Pi Camera Module photographs, no retraining, every model misses the one Wilting photograph. "
+        "That miss is what holds the average down. MobileNetV2 macro F1 is 0.619 and EfficientNet-B0 is 0.264. "
+        "The same predictions on the other photographs sit higher, from 0.413 to 1.000. Say that as the reason for the low average, not as a second result. About 50 seconds. "
+        "Why this matters: the public Wilting score of 1.000 was the photograph style, and the camera set is where that shows. "
+        "EfficientNet-B0 led the 420 images and is weakest on the camera, at 0.264. MobileNetV2 leads the camera, at 0.619. There is no improvement from the public model on this sensor."
     ))
 
     # 8. Close
@@ -430,22 +448,28 @@ def build():
         add_text(s, Inches(0.68), y + Inches(0.16), Inches(0.7), Inches(0.6), n, 20, True, TEAL)
         add_text(s, Inches(1.5), y + Inches(0.08), Inches(11.0), Inches(0.32), head, 16, True, NAVY)
         add_text(s, Inches(1.5), y + Inches(0.42), Inches(11.0), Inches(0.46), body, 14, False, INK)
-    add_text(s, Inches(0.48), Inches(4.22), Inches(12.3), Inches(0.42),
-             "Raspberry Pi Camera Module, no retraining. Thirteen photos: 9 Healthy, 3 Damaged, 1 Wilting. The final column removes only the Wilting photograph.",
+    add_text(s, Inches(0.48), Inches(4.22), Inches(6.4), Inches(0.32),
+             "13 Camera Module photographs, no retraining.",
              14, False, MUTED)
     add_table(
-        s, Inches(0.48), Inches(4.68), Inches(12.35), Inches(2.25),
-        ["Model", "13 Acc.", "13 Macro F1", "Final Acc.", "Final Macro F1"],
+        s, Inches(0.48), Inches(4.58), Inches(6.4), Inches(2.35),
+        ["Model", "Accuracy", "Macro F1"],
         [
-            ["Custom CNN", "0.462", "0.500", "0.500", "0.750"],
-            ["VGG16, frozen", "0.385", "0.371", "0.417", "0.610"],
-            ["ResNet50, frozen", "0.462", "0.452", "0.500", "0.679"],
-            ["MobileNetV2, frozen", "0.923", "0.619", "1.000", "1.000"],
-            ["EfficientNet-B0, frozen", "0.385", "0.264", "0.417", "0.413"],
+            ["Custom CNN", "0.462", "0.500"],
+            ["VGG16, frozen", "0.385", "0.371"],
+            ["ResNet50, frozen", "0.462", "0.452"],
+            ["MobileNetV2, frozen", "0.923", "0.619"],
+            ["EfficientNet-B0, frozen", "0.385", "0.264"],
         ],
-        [Inches(3.15), Inches(2.3), Inches(2.3), Inches(2.3), Inches(2.3)],
+        [Inches(3.1), Inches(1.65), Inches(1.65)],
         highlight=3,
     )
+    rect(s, Inches(7.15), Inches(4.58), Inches(5.7), Inches(2.35), WHITE, LINE)
+    add_text(s, Inches(7.35), Inches(4.72), Inches(5.3), Inches(0.3), "NEXT", 13, True, TEAL)
+    add_text(s, Inches(7.35), Inches(5.08), Inches(5.3), Inches(1.7),
+             "More Raspberry Pi photographs, several of each class, under more than one light and background.\n\n"
+             "Fine-tune the saved checkpoints on the new training images only. Score a held-out camera set once, per class.",
+             14, False, INK)
     footer(s, 8)
     notes(s, (
         "Close on three sentences you can say without the slides. "
@@ -453,9 +477,12 @@ def build():
         "Second, transfer learning is useful as an initialisation. It does not justify replacing the sparse classifier, and most of the fitted neural weights can be removed. "
         "Third, the downloaded leaf test is a near tie, but the camera set is not. "
         "On 13 Raspberry Pi Camera Module photographs, macro F1 runs from 0.264 for EfficientNet-B0 to 0.619 for MobileNetV2. "
-        "Every model misses the Wilting photograph. Removing only that photograph leaves 9 Healthy and 3 Damaged, and MobileNetV2 reaches 1.000. "
-        "The rise is the missed class leaving the average, not a better model. "
-        "Stop. Ask for questions. About 40 seconds. The whole talk stays inside five minutes."
+        "Every model misses the one Wilting photograph, and that miss holds the average down. "
+        "Close with the next measurement: a larger Raspberry Pi collection, several photographs of each class, fine-tuned from the saved checkpoints on new training images only, then scored once on a held-out camera set, per class. "
+        "The 13 photographs already scored stay out of that update. "
+        "Stop. Ask for questions. About 40 seconds. The whole talk stays inside five minutes. "
+        "If asked what improved: on text, fine-tuned GloVe, plus 0.034, still below IDF. On leaves, ReLU, plus 0.180 on validation, then a test tie at 0.932 and 0.930. "
+        "The camera set did not improve those models. The next collection is how that gap will be trained, on new images only."
     ))
 
     out = "/Users/ismailhossain/Desktop/SETU_Study/PracticalMachineLearning/projects/jointProject/SentimentAnalysis/presentation/PML_presentation.pptx"

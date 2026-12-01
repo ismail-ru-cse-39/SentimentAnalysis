@@ -26,6 +26,8 @@ Ireland}
 }
 
 \maketitle
+\pagestyle{plain}
+\thispagestyle{plain}
 
 \begin{abstract}
 This paper reports two controlled comparisons for practical machine learning. On a held-out set of 1{,}998 tweets, inverse document frequency with L2 logistic regression reaches macro F1 0.806. Bag-of-words, term frequency, IDF, and TF--IDF differ by only 0.007, while mean Word2Vec and mean GloVe fall to 0.746. Removing stopwords costs 0.043 because negation is removed with them. The image study classifies leaves as Healthy, Yellowing, Wilting, or Damaged. The collection was indicated by Libor Zachoval. Wilting uses soybean field plots under CC BY 4.0, restricted to expert levels 2--4. The other classes use PlantVillage under CC BY-SA 3.0. A custom convolutional network trained from scratch is compared with ResNet50, VGG16, MobileNetV2, and EfficientNet-B0. Validation macro F1 selects each setting before any public test score. Public leaf scores use the held-out downloaded images. Without retraining, the same models are scored on the team's Raspberry Pi Camera Module photographs. On 13 photographs (9 Healthy, 3 Damaged, 1 Wilting), macro F1 is 0.264 to 0.619.
