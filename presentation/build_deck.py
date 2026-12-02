@@ -18,8 +18,8 @@ LOSS = RGBColor(0xA3, 0x3B, 0x3B)
 SOFT = RGBColor(0xE7, 0xF0, 0xF2)
 AMBER = RGBColor(0x8A, 0x5A, 0x12)
 
-W = Inches(13.333)
-H = Inches(7.5)
+W = Emu(12192000)  # 13.333 in, the standard 16:9 slide
+H = Emu(6858000)   # 7.5 in
 
 
 def set_run(run, size, bold, color, font="Calibri"):
@@ -130,10 +130,30 @@ def add_table(slide, left, top, width, height, headers, rows, col_widths, highli
     return table
 
 
+def ensure_group_xfrm(slide):
+    """Keynote rejects a slide whose root group has an empty grpSpPr."""
+    group = slide.shapes._spTree.find(qn("p:grpSpPr"))
+    if group is None or group.find(qn("a:xfrm")) is not None:
+        return
+    xfrm = group.makeelement(qn("a:xfrm"), {})
+    for tag, attrs in (
+        ("a:off", {"x": "0", "y": "0"}),
+        ("a:ext", {"cx": "0", "cy": "0"}),
+        ("a:chOff", {"x": "0", "y": "0"}),
+        ("a:chExt", {"cx": "0", "cy": "0"}),
+    ):
+        xfrm.append(xfrm.makeelement(qn(tag), attrs))
+    group.append(xfrm)
+
+
 def build():
     prs = Presentation()
     prs.slide_width = W
     prs.slide_height = H
+    sld_sz = prs.element.find(qn("p:sldSz"))
+    sld_sz.set("cx", "12192000")
+    sld_sz.set("cy", "6858000")
+    sld_sz.set("type", "screen16x9")
     prs.core_properties.title = "Text Sentiment and Leaf-Condition Classification"
     prs.core_properties.subject = "Practical Machine Learning continuous assessment"
     blank = prs.slide_layouts[6]
@@ -692,9 +712,87 @@ def build():
         "The camera set did not improve those models. The next collection is how that gap will be trained, on new images only."
     ))
 
+    for slide in prs.slides:
+        ensure_group_xfrm(slide)
+
     out = "/Users/ismailhossain/Desktop/SETU_Study/PracticalMachineLearning/projects/jointProject/SentimentAnalysis/presentation/PML_presentation.pptx"
     prs.save(out)
+    make_keynote_safe(out)
     print(out)
+
+
+TABLE_STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}">
+  <a:tblStyle styleId="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}" styleName="Plain">
+    <a:wholeTbl>
+      <a:tcTxStyle/>
+      <a:tcStyle>
+        <a:tcBdr>
+          <a:left/>
+          <a:right/>
+          <a:top/>
+          <a:bottom/>
+          <a:insideH/>
+          <a:insideV/>
+        </a:tcBdr>
+      </a:tcStyle>
+    </a:wholeTbl>
+  </a:tblStyle>
+</a:tblStyleLst>
+"""
+
+
+def make_keynote_safe(path):
+    """Keynote rejects this package unless the table style exists and the zip is ordered."""
+    import re
+    import zipfile
+
+    with zipfile.ZipFile(path) as source:
+        parts = {name: source.read(name) for name in source.namelist()}
+
+    rels_name = "ppt/_rels/presentation.xml.rels"
+    rels = parts[rels_name].decode("utf-8")
+    rels, removed = re.subn(
+        r'<Relationship[^>]*printerSettings/printerSettings1\.bin[^>]*/>',
+        "",
+        rels,
+    )
+    if removed:
+        parts[rels_name] = rels.encode("utf-8")
+        parts.pop("ppt/printerSettings/printerSettings1.bin", None)
+        ctypes = parts["[Content_Types].xml"].decode("utf-8")
+        ctypes = ctypes.replace(
+            '<Default Extension="bin" ContentType="application/vnd.openxmlformats-officedocument.presentationml.printerSettings"/>',
+            "",
+        )
+        parts["[Content_Types].xml"] = ctypes.encode("utf-8")
+
+    parts["ppt/tableStyles.xml"] = TABLE_STYLES.encode("utf-8")
+
+    # Keynote rejects the notes master this file inherits. The spoken script
+    # stays in the reading-note PDFs.
+    drop = [name for name in parts if "notesSlide" in name or "notesMaster" in name or name == "ppt/theme/theme2.xml"]
+    for name in drop:
+        parts.pop(name, None)
+    ctypes = parts["[Content_Types].xml"].decode("utf-8")
+    ctypes = re.sub(r'<Override PartName="/ppt/notes[^"]+"[^/]*/>', "", ctypes)
+    ctypes = re.sub(r'<Override PartName="/ppt/theme/theme2.xml"[^/]*/>', "", ctypes)
+    parts["[Content_Types].xml"] = ctypes.encode("utf-8")
+    rels = parts[rels_name].decode("utf-8")
+    rels = re.sub(r'<Relationship[^>]*notesMaster[^>]*/>', "", rels)
+    parts[rels_name] = rels.encode("utf-8")
+    for name in list(parts):
+        if name.startswith("ppt/slides/_rels/"):
+            text = parts[name].decode("utf-8")
+            text = re.sub(r'<Relationship[^>]*notesSlide[^>]*/>', "", text)
+            parts[name] = text.encode("utf-8")
+
+    order = ["[Content_Types].xml"] + [name for name in parts if name != "[Content_Types].xml"]
+    with zipfile.ZipFile(path, "w") as target:
+        for name in order:
+            info = zipfile.ZipInfo(filename=name, date_time=(2026, 12, 2, 20, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED if name == "[Content_Types].xml" else zipfile.ZIP_DEFLATED
+            target.writestr(info, parts[name])
 
 
 if __name__ == "__main__":
