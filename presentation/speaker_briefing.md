@@ -1,10 +1,10 @@
 # Speaker briefing
 
-Practical Machine Learning recording. Eight slides. Maximum 5 minutes.
+Practical Machine Learning recording. Fourteen slides. The assignment recording is still a maximum of 5 minutes, so the new slides are short.
 
 Open `presentation/PML_presentation.pptx`. Use Presenter View so the spoken notes appear beside the slide. Slide 1 names Md Ismail Hossain (C00328703) and A.S.S.M.Q-E-Elahy (C00329379).
 
-The spoken notes inside the file are the short version, about 4 minutes 30 seconds. This document is the longer preparation: why each choice was made, what changed, and what you must not claim. Do not read the study tables aloud. Use them when you are asked why.
+The spoken notes inside the file follow the fourteen slides. This document is the longer preparation: why each choice was made, what changed, and what you must not claim. Do not read the study tables aloud. Use them when you are asked why. The recording cap is still 5 minutes.
 
 ## The story in one minute
 
@@ -25,14 +25,20 @@ Speak at a calm pace. If you are running long, cut examples, not numbers.
 | 1. Title | 0:20 | Name the two scores and the rule |
 | 2. Comparison rule | 0:40 | Sample sizes, and say the camera set is scored separately |
 | 3. Sentiment representations | 0:45 | IDF is highest; the gap is noise; stopwords stay |
-| 4. Sentiment strategies | 0:50 | GloVe is the real gain; pruning and L1 show spare weights |
-| 5. Leaf data and models | 0:45 | Source, licence, and frozen trunks |
-| 6. Leaf gains and test rank | 0:45 | Validation chooses; test is scored once |
-| 7. Errors | 0:50 | Negation, the Wilting warning, then the camera miss |
-| 8. Close | 0:40 | Three findings, the camera score, then the next collection |
+| 4. Regularisation | 0:35 | C on TF–IDF. L2 0.801, L1 0.804 at C = 1 |
+| 5. Four classifiers | 0:35 | Naive Bayes, L2, L1, and the ReLU network |
+| 6. ReLU network tuning | 0:30 | Hidden size and dropout, then a tie with L2 |
+| 7. Scratch text CNN | 0:30 | Baseline 0.766, filters, and the dropout choice |
+| 8. Batch normalisation | 0:25 | 0.766 stays 0.766 |
+| 9. Transfer, then pruning | 0:40 | Frozen GloVe, fine-tuned GloVe, then the cuts |
+| 10. Leaf classes | 0:30 | Zenodo Wilting and the three PlantVillage classes |
+| 11. Split and network | 0:30 | 490 / 105 / 105, then the custom CNN |
+| 12. Hidden activation | 0:30 | ReLU against sigmoid |
+| 13. Errors | 0:35 | Negation, the Wilting warning, then the camera miss |
+| 14. Close | 0:30 | Three findings, the camera score, then the next collection |
 | Buffer | 0:30 | A pause, or the first question |
 
-If two people present, a clean split is slides 1–4 and slides 5–8. Hand over at the end of slide 4 with: “The same rule on the leaf images gives a different result.” The second speaker starts at slide 5.
+If two people present, a clean split is slides 1–9 and slides 10–14. Hand over at the end of slide 9 with: “The same rule on the leaf images gives a different result.” The second speaker starts at slide 10.
 
 Write your own contribution in one sentence each before you record. The briefing cannot assign the work.
 
@@ -81,47 +87,81 @@ Point at the highlighted IDF row, then at the stopword card.
 
 The sparse vectoriser uses unigrams and bigrams, minimum document frequency 2, and at most 20,000 features. Word2Vec is a 100-dimensional skip-gram model trained on the training text. GloVe is the pretrained 100-dimensional Twitter table. A tweet vector is the mean of its in-vocabulary words.
 
-### Slide 4 — Sentiment strategies
+### Slide 4 — Regularisation
 
-Say this:
-
-> With TF–IDF held fixed, L2 logistic regression scores 0.801 at C equals 1. L1 scores 0.804 at the same C and keeps 4,555 of 20,000 weights. Both penalties peak on the validation split at C equals 1. Naive Bayes, with alpha 0.5, scores 0.774. The ReLU network also scores 0.801. Its validation score only moves from 0.790 to 0.793, so the extra non-linearity does not beat the linear model.
+> The representation stays TF–IDF. C is the inverse of the penalty. A smaller C punishes large weights more. A larger C lets the model fit the training tweets more tightly. We tried 0.01, 0.1, 1, 4, and 10 on the validation split. The test files were not used for that choice.
 >
-> The text CNN is 0.766 from scratch and 0.766 with batch normalisation. Frozen GloVe raises it to 0.793. Fine-tuning raises it to 0.800. That is the gain that matters, and it still does not pass IDF.
+> Both L1 and L2 are highest on validation at C = 1. L2 reaches test macro F1 0.801. Its validation score was 0.790. L1 reaches 0.804, a gain of 0.003. Its validation score was 0.791, and it keeps 4,555 of the 20,000 weights.
+
+### Slide 5 — Four classifiers
+
+Point at the highlighted L1 row.
+
+> These four classifiers read the same TF–IDF matrix. Naive Bayes was tuned on alpha, tried at 0.1, 0.5, and 1.0. Validation chose 0.5. Alpha is the smoothing that stops an unseen word from getting probability zero. The test score is 0.774, which is 0.027 below L2.
 >
-> Pruning is applied after training, with no retraining. Removing 80 percent of the ReLU network leaves the score at 0.803. The same cut on the fine-tuned CNN costs 0.020, down to 0.780.
+> L2 at C = 1 is 0.801. L1 at the same C is 0.804, a gain of 0.003. The ReLU network scores 0.801, so the change against L2 is zero.
 
-The CNN dropout was selected on scratch embeddings: validation macro F1 is 0.749 at dropout 0.0 and 0.2, and 0.739 at 0.5, so 0.2 is kept. The fine-tuned CNN stays at 0.800 after 20 percent pruning and 0.802 after 50 percent, then falls at 80 percent.
+### Slide 6 — ReLU network tuning
 
-If you are short of time, skip Naive Bayes and the dropout grid. Keep GloVe, L1, batch norm, and the two pruning results.
+> The network has one hidden layer. Hidden size is tried at 64 and 128. Dropout is tried at 0.0, 0.2, and 0.5. Across that grid, validation macro F1 only moves from 0.790 to 0.793. We keep 128 units and dropout 0.5. The test macro F1 is 0.801, tied with L2. A non-linear layer does not beat logistic regression on this matrix.
 
-### Slide 5 — Leaf data and models
+### Slide 7 — Scratch text CNN
 
-Say this:
+Point at 0.766 and say it is the baseline.
 
-> The leaf collection was indicated by Libor Zachoval. Wilting uses soybean field plots from Zenodo, under CC BY 4.0. The expert annotation runs from 0 to 4, and we keep levels 2, 3, and 4, so the class is actually wilting. Healthy, yellowing, and damaged come from PlantVillage, under CC BY-SA 3.0.
+> The text CNN starts here. Filter widths are 3, 4, and 5. The embeddings are learned from the tweets. There is no GloVe yet, and no batch normalisation yet.
 >
-> The required comparison is a custom CNN against a pretrained model. ResNet50 is that model. VGG16, MobileNetV2, and EfficientNet-B0 are additional models on the same split.
+> Dropout was chosen on validation. The score is 0.749 at dropout 0.0 and at 0.2, and 0.739 at 0.5. We keep 0.2. That is a gain of 0.010 over 0.5, on validation.
 >
-> Full fine-tuning did not fit in memory. The ImageNet trunk stays frozen, and only the new four-class layer is trained. Softmax is the four-class output, not a hidden activation. ReLU won the hidden-activation comparison against sigmoid.
+> The test set is then scored once. Macro F1 is 0.766. Every later change is compared with this number.
 
-Say “frozen trunk” out loud. If you say “we fine-tuned ResNet,” the result is no longer the experiment you ran.
+### Slide 8 — Batch normalisation
 
-Licence sentence if asked: soybean reuse requires attribution to Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton. Hughes and Salathé released PlantVillage under CC BY-SA 3.0 and state that an algorithm trained on the images falls under the same licence. ImageNet photographs were not downloaded. The Raspberry Pi Camera Module photographs were taken by the team.
+Point at the two equal scores.
 
-Damaged is bacterial spot, early blight, late blight, leaf mold, septoria, and spider mites. Yellowing is any PlantVillage label containing “yellow.” Healthy is any label containing “healthy.”
-
-### Slide 6 — Leaf gains and the test rank
-
-Say this:
-
-> The left column never saw the test images. ReLU reaches validation macro F1 0.943. Sigmoid reaches 0.763. That is the largest gain in the project. Four blocks beat two blocks, 0.943 against 0.876. Batch 32 beats batch 16, 0.943 against 0.913. Batch 64 is 0.928, so bigger is not automatically better. The chosen network, trained for 10 epochs, keeps epoch 10, at validation macro F1 0.952. Epoch 1 was 0.875.
+> The filters stay at widths 3, 4, and 5. Dropout stays at 0.2. The only change is batch normalisation.
 >
-> On the 420 test images, EfficientNet-B0 is 0.932. The custom CNN is 0.930. MobileNetV2 is 0.911. VGG16 is 0.898. ResNet50 is 0.895. A network trained from scratch on these leaves matches the best frozen ImageNet head.
+> Without it, the score is 0.766. With it, the score is 0.766. The change is zero. Tweets average 13 tokens, and batch norm does not recover a phrase the filters missed. The baseline for transfer learning stays 0.766.
 
-Three blocks score 0.918. Mention that only if someone asks whether you tried the middle depth.
+### Slide 9 — Transfer learning, then pruning
 
-### Slide 7 — Errors
+Walk the three cards, then the pruning line.
+
+> Frozen GloVe starts from Twitter word vectors and does not update them. The score moves from 0.766 to 0.793, a gain of 0.027.
+>
+> Fine-tuning those vectors moves the score from 0.766 to 0.800, a gain of 0.034. That is the largest CNN gain, and it still finishes below IDF at 0.806.
+>
+> Pruning is after training, with no retraining. Removing 20 percent stays at 0.800. Removing 50 percent reaches 0.802. Removing 80 percent falls to 0.780.
+
+### Slide 10 — Leaf classes
+
+> The collection was indicated by Libor Zachoval. Wilting is soybean field plots from Zenodo. The expert scale runs from 0 to 4, and we keep levels 2, 3, and 4. The label is in the annotation file, not the file name. The licence is CC BY 4.0.
+>
+> Healthy, Yellowing, and Damaged come from PlantVillage, under CC BY-SA 3.0. Healthy means the label contains healthy. Yellowing means it contains yellow. Damaged is bacterial spot, early blight, late blight, leaf mold, septoria, and spider mites.
+>
+> ImageNet photographs are not downloaded. Only the published weight checkpoints are used.
+
+If asked for the soybean authors, name Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton.
+
+### Slide 11 — The split and the network
+
+> Each class is capped at 700 and split 70, 15, 15 before augmentation: 490 train, 105 validation, and 105 test. The held-out test set is 420 images. Training images are flipped, rotated up to 20 degrees, and mildly recoloured. Validation and test images are not. Every image is 224 by 224.
+>
+> The network this comparison uses is convolution, batch norm, a hidden activation, and max-pooling, with channels 32, 64, 128, and 256. Then global average pooling, dropout 0.4, a linear layer of 128 units, and four logits.
+>
+> The pretrained trunks stay frozen, because full fine-tuning did not fit in memory. The next slide keeps 4 blocks, batch size 32, and 5 epochs, and changes only the hidden activation.
+
+### Slide 12 — Hidden activation
+
+Point at the two scores, then at the softmax card.
+
+> Sigmoid reaches validation macro F1 0.763. ReLU reaches 0.943. The improvement is 0.180, the largest gain in the project. Sigmoid squashes every channel. ReLU does not.
+>
+> Softmax is not in that comparison. It is the four-class output. Cross-entropy applies a log-softmax to the four logits. The chosen hidden activation is ReLU.
+
+If asked what happened after this choice: 4 blocks beat 2 blocks by 0.067, batch 32 beats batch 16 by 0.030, and batch 64 is worse at 0.928. Epoch 10 reaches validation macro F1 0.952. On the 420 test images, EfficientNet-B0 is 0.932 and the custom CNN is 0.930.
+
+### Slide 13 — Errors
 
 Say this:
 
@@ -133,7 +173,7 @@ Say this:
 
 This is the slide that shows judgement. Do not apologise for the public Wilting score, and do not boast about it. Call it a limit of the mixed collection. Mention the higher score on the other photographs only as the reason the camera average is low. Do not present it as a second result.
 
-### Slide 8 — Close
+### Slide 14 — Close
 
 Say this:
 
@@ -271,7 +311,7 @@ On this split, yes. The custom network saw the leaf images from scratch, and the
 Yes in the splits we built. Sentiment test is 1,000 and 998. Each leaf class has 105 test images. That is why accuracy and macro F1 are almost the same. We still report macro F1 because it treats each class equally.
 
 **What is macro F1?**
-The unweighted mean of the per-class F1 scores. A model cannot look strong by being perfect on Wilting and ignoring Damaged. The per-class numbers on slide 7 are there for that reason.
+The unweighted mean of the per-class F1 scores. A model cannot look strong by being perfect on Wilting and ignoring Damaged. The per-class numbers on slide 13 are there for that reason.
 
 **What did the Raspberry Pi photographs show?**
 Thirteen photographs, scored with no retraining: 9 Healthy, 3 Damaged, and 1 Wilting. Every model called the three Damaged photographs Damaged. Every model missed the Wilting photograph, so its class score is 0. Macro F1 is 0.619 for MobileNetV2, 0.500 for the custom CNN, 0.452 for ResNet50, 0.371 for VGG16, and 0.264 for EfficientNet-B0. EfficientNet-B0, best on the 420 downloaded images, is the weakest on this set.
@@ -284,8 +324,8 @@ A larger Raspberry Pi Camera Module collection, with several photographs of Heal
 
 ## Recording practicalities
 
-- The assignment recording is a maximum of 5 minutes. The script above fits in about 4 minutes 30 seconds.
+- The assignment recording is a maximum of 5 minutes. Fourteen slides means the new slides stay short. If you run long, cut examples on the error slide, not the scores.
 - Record the slide show, not the editor. Presenter View on your own screen, the slides on the recording if your setup allows. If the recording can only see the slides, the audience still gets the talk from your voice.
 - Sit the deck on slide 1 before you start the recording. The first sentence should already be in your head.
 - If you stumble on a number, finish the sentence with the claim and move on. Do not go back and re-read a whole slide.
-- One chart or one table per glance. On slides 3, 4, and 6, point at the highlighted row and then look back to the camera or the next sentence.
+- One chart or one table per glance. On slides 5, 9, and 12, point at the highlighted score and then look back to the camera or the next sentence.

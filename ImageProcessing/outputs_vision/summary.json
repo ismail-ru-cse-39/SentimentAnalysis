@@ -1,0 +1,65 @@
+{
+  "activation": "relu",
+  "blocks": 4,
+  "batch_size": 32,
+  "final_cnn_epoch": 7,
+  "best_test_model": "EfficientNetB0",
+  "best_pretrained": "EfficientNetB0",
+  "comparison": [
+    {
+      "Model": "Custom CNN",
+      "Parameters": 422308,
+      "Train seconds": 236.0,
+      "Best epoch": 7,
+      "Val macro F1": 0.9545,
+      "Test accuracy": 0.9214,
+      "Test macro precision": 0.9225,
+      "Test macro recall": 0.9214,
+      "Test macro F1": 0.9212
+    },
+    {
+      "Model": "VGG16",
+      "Parameters": 134276932,
+      "Train seconds": 63.1,
+      "Best epoch": 3,
+      "Val macro F1": 0.8918,
+      "Test accuracy": 0.8881,
+      "Test macro precision": 0.8946,
+      "Test macro recall": 0.8881,
+      "Test macro F1": 0.8877
+    },
+    {
+      "Model": "ResNet50",
+      "Parameters": 23516228,
+      "Train seconds": 44.4,
+      "Best epoch": 5,
+      "Val macro F1": 0.8757,
+      "Test accuracy": 0.8857,
+      "Test macro precision": 0.8893,
+      "Test macro recall": 0.8857,
+      "Test macro F1": 0.8824
+    },
+    {
+      "Model": "MobileNetV2",
+      "Parameters": 2228996,
+      "Train seconds": 18.9,
+      "Best epoch": 3,
+      "Val macro F1": 0.919,
+      "Test accuracy": 0.9119,
+      "Test macro precision": 0.912,
+      "Test macro recall": 0.9119,
+      "Test macro F1": 0.9116
+    },
+    {
+      "Model": "EfficientNetB0",
+      "Parameters": 4012672,
+      "Train seconds": 22.7,
+      "Best epoch": 6,
+      "Val macro F1": 0.9314,
+      "Test accuracy": 0.9238,
+      "Test macro precision": 0.9251,
+      "Test macro recall": 0.9238,
+      "Test macro F1": 0.9242
+    }
+  ]
+}

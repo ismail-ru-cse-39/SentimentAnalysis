@@ -1,4 +1,4 @@
-"""Build the 8-slide Practical Machine Learning presentation."""
+"""Build the Practical Machine Learning presentation."""
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -72,11 +72,14 @@ def background(slide):
     rect(slide, 0, 0, Inches(0.12), H, NAVY)
 
 
+SLIDES = 14
+
+
 def footer(slide, number):
     add_text(slide, Inches(0.48), Inches(7.12), Inches(8), Inches(0.28),
              "Practical Machine Learning  ·  SETU", 12, False, MUTED)
-    add_text(slide, Inches(11.4), Inches(7.12), Inches(1.4), Inches(0.28),
-             f"{number}  /  8", 12, False, MUTED, PP_ALIGN.RIGHT)
+    add_text(slide, Inches(11.2), Inches(7.12), Inches(1.6), Inches(0.28),
+             f"{number}  /  {SLIDES}", 12, False, MUTED, PP_ALIGN.RIGHT)
 
 
 def title(slide, text):
@@ -257,145 +260,349 @@ def build():
         "Why the embeddings lose: a mean vector adds not and bad together. The impact is 0.746, a loss of 0.060."
     ))
 
-    # 4. Sentiment strategies
+    # 4. Regularisation tuning
     s = prs.slides.add_slide(blank)
     background(s)
-    title(s, "Sentiment: what each strategy changed")
-    add_text(s, Inches(0.48), Inches(0.95), Inches(12), Inches(0.35),
-             "Same TF–IDF matrix for the linear models and the ReLU network. The CNN then changes one component.",
+    title(s, "Regularisation is tuned on validation")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.4),
+             "The representation stays TF–IDF. C is tried at 0.01, 0.1, 1, 4, and 10. The test set is not used to choose it.",
              16, False, MUTED)
-    add_table(
-        s, Inches(0.48), Inches(1.45), Inches(8.15), Inches(4.55),
-        ["Strategy", "Before", "After", "Change"],
-        [
-            ["L1 rather than L2, C = 1", "0.801", "0.804", "+0.003"],
-            ["ReLU network rather than L2", "0.801", "0.801", "0.000"],
-            ["Naive Bayes rather than L2", "0.801", "0.774", "−0.027"],
-            ["Batch normalisation on the CNN", "0.766", "0.766", "0.000"],
-            ["Frozen GloVe on the CNN", "0.766", "0.793", "+0.027"],
-            ["Fine-tuned GloVe on the CNN", "0.766", "0.800", "+0.034"],
-            ["Prune 80% of the ReLU network", "0.801", "0.803", "+0.002"],
-            ["Prune 80% of the fine-tuned CNN", "0.800", "0.780", "−0.020"],
-        ],
-        [Inches(3.7), Inches(1.35), Inches(1.35), Inches(1.75)],
-        highlight=5,
-    )
-    rect(s, Inches(8.85), Inches(1.45), Inches(3.95), Inches(4.55), NAVY)
-    add_text(s, Inches(9.1), Inches(1.7), Inches(3.5), Inches(0.8), "The gain that\nmatters", 22, True, WHITE)
-    add_text(s, Inches(9.1), Inches(2.8), Inches(3.5), Inches(2.8),
-             "Fine-tuned GloVe lifts the text CNN from 0.766 to 0.800.\n\n"
-             "It still does not pass IDF at 0.806.\n\n"
-             "L1 keeps 4,555 of 20,000 weights and does not lose the score.",
-             15, False, WHITE)
+    rect(s, Inches(0.48), Inches(1.5), Inches(4.5), Inches(5.2), WHITE, LINE)
+    add_text(s, Inches(0.7), Inches(1.7), Inches(4.05), Inches(0.35), "WHAT C MEANS", 14, True, TEAL)
+    add_text(s, Inches(0.7), Inches(2.2), Inches(4.05), Inches(4.1),
+             "C is the inverse of the penalty.\n\n"
+             "A smaller C punishes large weights more.\n\n"
+             "A larger C lets the model fit the training tweets more tightly.\n\n"
+             "On validation, both L1 and L2 are highest at C = 1.",
+             16, False, INK)
+    rect(s, Inches(5.2), Inches(1.5), Inches(3.85), Inches(5.2), WHITE, LINE)
+    add_text(s, Inches(5.42), Inches(1.7), Inches(3.45), Inches(0.35), "L2  AT  C = 1", 14, True, TEAL)
+    add_text(s, Inches(5.42), Inches(2.3), Inches(3.45), Inches(0.8), "0.801", 36, True, NAVY)
+    add_text(s, Inches(5.42), Inches(3.3), Inches(3.45), Inches(2.8),
+             "Test macro F1.\nValidation was 0.790.\nThis is the baseline for the next slide.",
+             16, False, INK)
+    rect(s, Inches(9.25), Inches(1.5), Inches(3.6), Inches(5.2), NAVY)
+    add_text(s, Inches(9.45), Inches(1.7), Inches(3.2), Inches(0.35), "L1  AT  C = 1", 14, True, WHITE)
+    add_text(s, Inches(9.45), Inches(2.2), Inches(3.2), Inches(0.75), "0.804", 36, True, WHITE)
+    add_text(s, Inches(9.45), Inches(3.05), Inches(3.2), Inches(0.6), "+0.003", 28, True, WHITE)
+    add_text(s, Inches(9.45), Inches(3.8), Inches(3.2), Inches(2.4),
+             "Keeps 4,555 of 20,000 weights. Validation was 0.791.",
+             16, False, WHITE)
     footer(s, 4)
     notes(s, (
-        "Read the table from the decision, not from the top. "
-        "With TF-IDF fixed, L2 logistic regression is 0.801 at C equals 1. Both L1 and L2 peak on validation at C equals 1. "
-        "L1 is 0.804 and keeps 4,555 of 20,000 weights, so most input features can be deleted. "
-        "Naive Bayes at alpha 0.5 is 0.774. The ReLU network, 128 hidden units and dropout 0.5, is 0.801. "
-        "Its validation score only moves from 0.790 to 0.793 across the dropout grid, so the extra non-linearity does not beat a linear model. "
-        "The CNN selects dropout 0.2. Validation macro F1 is 0.749 at dropout 0 and 0.2, and 0.739 at 0.5. "
-        "Test score is 0.766 from scratch and 0.766 with batch normalisation. Batch norm adds nothing on these short tweets. "
-        "Frozen GloVe reaches 0.793. Fine-tuning reaches 0.800. That is the sentiment gain. "
-        "Pruning is after training, with no retraining. The ReLU network stays at 0.803 after 80 percent of its weights are removed. "
-        "The fine-tuned CNN stays at 0.800 through 20 percent, 0.802 at 50 percent, and falls to 0.780 at 80 percent. About 50 seconds. "
-        "The improvement to defend on this slide is fine-tuned GloVe, plus 0.034, from 0.766 to 0.800. It still does not pass IDF. "
-        "L1 gains 0.003 and keeps 4,555 of 20,000 weights. Pruning the ReLU network gains 0.002 at an 80 percent cut. "
-        "Batch norm does not change 0.766. Naive Bayes loses 0.027. The ReLU network ties L2 at 0.801."
+        "The representation is now fixed as TF–IDF. This slide only tunes the regularisation. "
+        "C is the inverse of the penalty. A smaller C punishes large weights more. A larger C lets the classifier fit the training tweets more tightly. "
+        "We tried C at 0.01, 0.1, 1, 4, and 10, and the choice was made on the validation split. The test files were not used. "
+        "Both penalties are highest on validation at C = 1. "
+        "L2 reaches test macro F1 0.801. Its validation score was 0.790. "
+        "L1 reaches 0.804, a gain of 0.003. Its validation score was 0.791. "
+        "L1 drives most weights to zero, so only 4,555 of the 20,000 TF–IDF features survive."
     ))
 
-    # 5. Leaf setup
+    # 5. Four algorithms
     s = prs.slides.add_slide(blank)
     background(s)
-    title(s, "Leaves: one split, two kinds of model")
-    add_text(s, Inches(0.48), Inches(0.95), Inches(12.2), Inches(0.4),
-             "Healthy, Yellowing, Wilting, Damaged. The collection was indicated by Libor Zachoval.",
+    title(s, "Same TF–IDF, four classifiers")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.4),
+             "Naive Bayes, L2, L1, and the ReLU network all read the same matrix. Each setting was already chosen on validation.",
              16, False, MUTED)
-    blocks = [
-        ("Wilting", "Zenodo soybean field plots.\nExpert levels 2, 3, and 4 only.\nLicence CC BY 4.0."),
-        ("Other three classes", "PlantVillage: healthy, yellow,\nand six damage labels.\nLicence CC BY-SA 3.0."),
-        ("Custom CNN", "Trained from scratch.\nConv, batch norm, ReLU, pool.\nDepth, batch, and epochs tuned."),
-        ("Pretrained models", "VGG16, ResNet50, MobileNetV2,\nEfficientNet-B0. ImageNet trunk\nfrozen. Only the new head trains."),
-    ]
-    for i, (head, body) in enumerate(blocks):
-        x = Inches(0.48 + (i % 2) * 6.4)
-        y = Inches(1.55 + (i // 2) * 2.15)
-        rect(s, x, y, Inches(6.15), Inches(2.0), WHITE, LINE)
-        rect(s, x, y, Inches(0.1), Inches(2.0), TEAL)
-        add_text(s, x + Inches(0.32), y + Inches(0.2), Inches(5.6), Inches(0.4), head, 18, True, NAVY)
-        add_text(s, x + Inches(0.32), y + Inches(0.7), Inches(5.6), Inches(1.1), body, 15, False, INK)
-    add_text(s, Inches(0.48), Inches(5.95), Inches(12.3), Inches(0.9),
-             "Full fine-tuning did not fit in memory, so these pretrained scores are frozen-trunk scores.\n"
-             "Softmax is the four-class output. It is not a hidden activation. ReLU won that comparison against sigmoid.",
+    add_table(
+        s, Inches(0.48), Inches(1.55), Inches(12.35), Inches(3.6),
+        ["Classifier", "Test macro F1", "Against L2"],
+        [
+            ["Naive Bayes, alpha 0.5", "0.774", "−0.027"],
+            ["L2 logistic regression, C = 1", "0.801", "baseline"],
+            ["L1 logistic regression, C = 1", "0.804", "+0.003"],
+            ["ReLU network, dropout 0.5", "0.801", "+0.000"],
+        ],
+        [Inches(6.35), Inches(3.0), Inches(3.0)],
+        highlight=2,
+    )
+    add_text(s, Inches(0.48), Inches(5.4), Inches(12.3), Inches(1.4),
+             "Alpha was tried at 0.1, 0.5, and 1.0. Validation chose 0.5.\n"
+             "L1 is the only gain on this slide, and the gain is 0.003. Naive Bayes is the loss.",
              16, False, INK)
     footer(s, 5)
     notes(s, (
-        "Name the source before the models. The leaf collection was indicated by Libor Zachoval. "
-        "Wilting uses the Zenodo soybean record, Study of Leaf Wilt in Soybean Plants, CC BY 4.0. "
-        "The annotation runs from 0 to 4. We keep levels 2, 3, and 4 only, so the class is actually wilting. "
-        "Healthy, yellowing, and damaged come from PlantVillage under CC BY-SA 3.0. "
-        "Hughes and Salathé state that an algorithm trained on those images falls under the same licence. "
-        "ImageNet photographs are not downloaded. We use the published weight checkpoints. "
-        "The required comparison is a custom CNN against a pretrained model such as ResNet. ResNet50 is that model. "
-        "VGG16, MobileNetV2, and EfficientNet-B0 are extra models on the same split. "
-        "Be precise: we did not fine-tune the trunks. Full fine-tuning did not fit in the available memory. "
-        "The trunk stays frozen, in evaluation mode, and only the new four-class layer is trained for 6 epochs. "
-        "Softmax is applied by the loss to the four logits. It is the output, not an alternative to ReLU in the hidden layers. About 45 seconds. "
-        "Why the trunk is frozen: full fine-tuning did not fit in memory, so these scores are head-training scores. "
-        "Why levels 2 to 4: the class is then leaves the experts marked as wilted, not a healthy plot."
+        "Point at the highlighted L1 row. These four classifiers read the same TF–IDF matrix, so the difference is the algorithm. "
+        "Naive Bayes was tuned on alpha. We tried 0.1, 0.5, and 1.0, and validation chose 0.5. "
+        "Alpha is the smoothing. It stops a word that never appeared with one class from getting a probability of zero. "
+        "The test macro F1 is 0.774, which is 0.027 below L2. "
+        "L2 at C = 1 is 0.801. That is the baseline of this table. "
+        "L1 at the same C is 0.804, a gain of 0.003, and it keeps 4,555 of 20,000 weights. "
+        "The ReLU network, which the next slide tunes, scores 0.801. The change against L2 is zero."
     ))
 
-    # 6. Leaf results
+    # 6. ANN tuning
     s = prs.slides.add_slide(blank)
     background(s)
-    title(s, "Leaves: tuning gains, then one test score")
-    add_text(s, Inches(0.48), Inches(0.95), Inches(12), Inches(0.35),
-             "Left: validation macro F1, used to choose the custom CNN. Right: the test set, scored once.",
+    title(s, "The ReLU network is tuned, then ties L2")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.4),
+             "One hidden layer. Hidden size is 64 or 128. Dropout is 0.0, 0.2, or 0.5. The choice is made on validation.",
              16, False, MUTED)
-    add_table(
-        s, Inches(0.48), Inches(1.5), Inches(6.15), Inches(3.55),
-        ["Custom CNN choice", "Before", "After"],
-        [
-            ["ReLU rather than sigmoid", "0.763", "0.943"],
-            ["4 blocks rather than 2", "0.876", "0.943"],
-            ["Batch 32 rather than 16", "0.913", "0.943"],
-            ["Keep epoch 10", "0.875", "0.952"],
-        ],
-        [Inches(3.15), Inches(1.5), Inches(1.5)],
-        highlight=0,
-    )
-    add_table(
-        s, Inches(6.9), Inches(1.5), Inches(5.9), Inches(4.15),
-        ["Test model", "Macro F1"],
-        [
-            ["EfficientNet-B0, frozen", "0.932"],
-            ["Custom CNN, from scratch", "0.930"],
-            ["MobileNetV2, frozen", "0.911"],
-            ["VGG16, frozen", "0.898"],
-            ["ResNet50, frozen", "0.895"],
-        ],
-        [Inches(4.0), Inches(1.9)],
-        highlight=0,
-    )
-    add_text(s, Inches(0.48), Inches(5.85), Inches(6.2), Inches(1.0),
-             "Batch 64 scores 0.928, so 32 is the peak, not “larger is better.” Three blocks score 0.918.",
-             15, False, INK)
+    rect(s, Inches(0.48), Inches(1.55), Inches(4.0), Inches(3.7), WHITE, LINE)
+    add_text(s, Inches(0.7), Inches(1.75), Inches(3.6), Inches(0.35), "VALIDATION RANGE", 14, True, TEAL)
+    add_text(s, Inches(0.7), Inches(2.3), Inches(3.6), Inches(0.7), "0.790 → 0.793", 26, True, NAVY)
+    add_text(s, Inches(0.7), Inches(3.15), Inches(3.6), Inches(0.6), "+0.003", 28, True, GAIN)
+    add_text(s, Inches(0.7), Inches(3.9), Inches(3.6), Inches(1.0),
+             "The whole grid sits in this range.",
+             16, False, INK)
+    rect(s, Inches(4.68), Inches(1.55), Inches(4.0), Inches(3.7), WHITE, LINE)
+    add_text(s, Inches(4.9), Inches(1.75), Inches(3.6), Inches(0.35), "CHOSEN", 14, True, TEAL)
+    add_text(s, Inches(4.9), Inches(2.3), Inches(3.6), Inches(1.5), "128 units\ndropout 0.5", 28, True, NAVY)
+    add_text(s, Inches(4.9), Inches(4.0), Inches(3.6), Inches(0.9),
+             "ReLU, then one output.",
+             16, False, INK)
+    rect(s, Inches(8.88), Inches(1.55), Inches(3.95), Inches(3.7), NAVY)
+    add_text(s, Inches(9.08), Inches(1.75), Inches(3.55), Inches(0.35), "TEST", 14, True, WHITE)
+    add_text(s, Inches(9.08), Inches(2.25), Inches(3.55), Inches(0.75), "0.801", 36, True, WHITE)
+    add_text(s, Inches(9.08), Inches(3.15), Inches(3.55), Inches(0.55), "+0.000", 28, True, WHITE)
+    add_text(s, Inches(9.08), Inches(3.85), Inches(3.55), Inches(1.1),
+             "Tied with L2 at C = 1.",
+             16, False, WHITE)
+    add_text(s, Inches(0.48), Inches(5.5), Inches(12.3), Inches(1.3),
+             "A non-linear hidden layer does not beat logistic regression on this TF–IDF matrix.\n"
+             "The next slides leave TF–IDF and change the model to a text CNN.",
+             16, False, INK)
     footer(s, 6)
     notes(s, (
-        "Separate the two columns with your hand. The left column was not allowed to see the test images. "
-        "Sigmoid reaches validation macro F1 0.763. ReLU reaches 0.943. That is the largest gain in the project, plus 0.180. "
-        "Two blocks score 0.876, three score 0.918, four score 0.943. "
-        "Batch 16 is 0.913, batch 32 is 0.943, batch 64 is 0.928. Say that 64 is worse than 32, so we did not just pick the largest batch. "
-        "The chosen network is then trained for 10 epochs. Epoch 1 is 0.875. The best epoch is epoch 10, at 0.952. "
-        "Only then do we score the 420 test images. EfficientNet-B0 is 0.932. The custom CNN is 0.930. "
-        "MobileNetV2 is 0.911, VGG16 is 0.898, ResNet50 is 0.895. "
-        "The sentence to land: a network trained from scratch on these leaves matches the best frozen ImageNet head. "
-        "Do not call the pretrained numbers full fine-tuning. About 45 seconds. "
-        "The validation improvements are ReLU plus 0.180, four blocks plus 0.067, batch 32 plus 0.030, and epoch 10 plus 0.077. "
-        "The test impact is a near tie: EfficientNet-B0 0.932 and the custom CNN 0.930. Batch 64 is worse than batch 32, so larger was not better."
+        "This is the same ReLU network from the previous row, with the tuning shown. "
+        "It has one hidden layer. The hidden size is tried at 64 and at 128. Dropout is tried at 0.0, 0.2, and 0.5. "
+        "Across that grid, validation macro F1 only moves from 0.790 to 0.793. The change is 0.003. "
+        "The setting we keep is 128 hidden units and dropout 0.5. The activation in the hidden layer is ReLU, and the network then has one output for the sentiment decision. "
+        "On the test set the macro F1 is 0.801. That ties L2 logistic regression at C = 1. The change is zero. "
+        "A non-linear hidden layer does not beat logistic regression on this TF–IDF matrix. "
+        "The next slides leave this matrix and change the model to a text convolutional network."
     ))
 
-    # 7. Errors
+    # 7. Scratch text CNN
+    s = prs.slides.add_slide(blank)
+    background(s)
+    title(s, "Text CNN: the starting network")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.4),
+             "Embeddings are learned from the tweets. Dropout is chosen on validation, then the test set is scored once.",
+             16, False, MUTED)
+    rect(s, Inches(0.48), Inches(1.5), Inches(4.3), Inches(3.7), NAVY)
+    add_text(s, Inches(0.72), Inches(1.7), Inches(3.85), Inches(0.35), "SCRATCH CNN", 15, True, WHITE)
+    add_text(s, Inches(0.72), Inches(2.2), Inches(3.85), Inches(0.85), "0.766", 44, True, WHITE)
+    add_text(s, Inches(0.72), Inches(3.2), Inches(3.85), Inches(1.6),
+             "Test macro F1.\nThis is the baseline.\nEvery later change is compared with it.",
+             16, False, WHITE)
+    rect(s, Inches(5.0), Inches(1.5), Inches(7.85), Inches(3.7), WHITE, LINE)
+    add_text(s, Inches(5.25), Inches(1.7), Inches(7.4), Inches(0.35), "WHAT IS HELD FIXED", 13, True, TEAL)
+    add_text(s, Inches(5.25), Inches(2.15), Inches(7.4), Inches(2.8),
+             "Filter widths 3, 4, and 5. A local phrase can match a filter.\n"
+             "Dropout on validation: 0.749 at 0.0 and at 0.2. 0.739 at 0.5.\n"
+             "Dropout 0.2 is kept. That is +0.010 over 0.5, on validation.\n"
+             "No GloVe yet. No batch normalisation yet.",
+             16, False, INK)
+    add_text(s, Inches(0.48), Inches(5.4), Inches(12.3), Inches(1.4),
+             "The next slide adds batch normalisation and nothing else.\n"
+             "The slide after that replaces the learned embeddings with GloVe.",
+             16, False, INK)
+    footer(s, 7)
+    notes(s, (
+        "This slide is the text convolutional network before any of the later changes. "
+        "On the left, the score is 0.766. That is test macro F1. Macro F1 averages the positive class and the negative class, so a strong score on one class cannot hide a weak score on the other. "
+        "This 0.766 is the baseline. Every change on the next two slides is compared with this number. "
+        "The embeddings are learned from the tweets. An embedding here is the vector the network uses for each word, and on this slide those vectors are learned from our own training tweets. There is no pretrained table yet. "
+        "Dropout was chosen on the validation split, and only then was the test set scored. Dropout turns units off at random during training, so the network cannot rely on one unit. "
+        "On validation, macro F1 is 0.749 at dropout 0.0, and it is also 0.749 at dropout 0.2. At dropout 0.5 it falls to 0.739. We keep 0.2. That is a gain of 0.010 over 0.5, and that gain is on validation, not on the test set. "
+        "The filters have widths 3, 4, and 5. A filter of width 3 looks at three neighbouring words, a filter of width 4 looks at four, and a filter of width 5 looks at five. A short phrase can therefore match one filter, instead of being split into single words. "
+        "There is no GloVe on this network yet, and there is no batch normalisation yet. "
+        "The next slide adds batch normalisation and nothing else. The slide after that replaces these learned embeddings with GloVe."
+    ))
+
+    # 5. Batch norm
+    s = prs.slides.add_slide(blank)
+    background(s)
+    title(s, "Batch normalisation does not move the CNN")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.4),
+             "Same filters, widths 3, 4, and 5. Same dropout, 0.2. Only batch normalisation is added.",
+             16, False, MUTED)
+    rect(s, Inches(0.48), Inches(1.55), Inches(6.05), Inches(3.35), WHITE, LINE)
+    add_text(s, Inches(0.72), Inches(1.75), Inches(5.6), Inches(0.35), "WITHOUT BATCH NORM", 15, True, TEAL)
+    add_text(s, Inches(0.72), Inches(2.25), Inches(5.6), Inches(0.8), "0.766", 40, True, NAVY)
+    add_text(s, Inches(0.72), Inches(3.2), Inches(5.6), Inches(1.3),
+             "Scratch CNN. Test macro F1.\nThe baseline from the previous slide.",
+             16, False, INK)
+    rect(s, Inches(6.75), Inches(1.55), Inches(6.05), Inches(3.35), WHITE, LINE)
+    add_text(s, Inches(6.99), Inches(1.75), Inches(5.6), Inches(0.35), "WITH BATCH NORM", 15, True, AMBER)
+    add_text(s, Inches(6.99), Inches(2.2), Inches(5.6), Inches(0.75), "0.766  →  0.766", 26, True, NAVY)
+    add_text(s, Inches(6.99), Inches(3.05), Inches(5.6), Inches(0.65), "+0.000", 32, True, AMBER)
+    add_text(s, Inches(6.99), Inches(3.8), Inches(5.6), Inches(0.8), "No improvement.", 16, False, INK)
+    add_text(s, Inches(0.48), Inches(5.15), Inches(12.3), Inches(1.6),
+             "Tweets average 13.0 tokens. Batch norm does not recover a phrase the filters missed.\n"
+             "The baseline for transfer learning stays 0.766.",
+             16, False, INK)
+    footer(s, 8)
+    notes(s, (
+        "The network is the same one we just scored. The filters are still widths 3, 4, and 5. Dropout is still 0.2. The test files are the same. The only change is that batch normalisation is added. "
+        "Batch normalisation rescales the values inside each training batch, so the next layer sees them on a steadier range. "
+        "On the left, without batch normalisation, test macro F1 is 0.766. That is the scratch CNN, the baseline from the previous slide. "
+        "On the right, with batch normalisation, the score moves from 0.766 to 0.766. The change is plus 0.000. There is no improvement. "
+        "The tweets average 13.0 tokens, so each one is short. Batch normalisation does not recover a phrase that the filters missed. The baseline we carry into transfer learning therefore stays 0.766."
+    ))
+
+    # 6. Transfer, then pruning
+    s = prs.slides.add_slide(blank)
+    background(s)
+    title(s, "Transfer learning, then pruning")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.4),
+             "Same CNN. Dropout stays at 0.2. Each card is compared with the scratch CNN at 0.766.",
+             16, False, MUTED)
+    transfer = [
+        ("SCRATCH", "0.766", "baseline", "Learned embeddings", MUTED, False),
+        ("FROZEN GLOVE", "0.766  →  0.793", "+0.027", "Vectors stay fixed", GAIN, False),
+        ("FINE-TUNED GLOVE", "0.766  →  0.800", "+0.034", "Largest CNN gain", WHITE, True),
+    ]
+    for i, (head, scores, delta, note, delta_color, lead) in enumerate(transfer):
+        x = Inches(0.48 + i * 4.25)
+        rect(s, x, Inches(1.48), Inches(4.05), Inches(2.85), NAVY if lead else WHITE, None if lead else LINE)
+        add_text(s, x + Inches(0.2), Inches(1.6), Inches(3.65), Inches(0.3),
+                 head, 14, True, WHITE if lead else TEAL)
+        add_text(s, x + Inches(0.2), Inches(1.98), Inches(3.65), Inches(0.45),
+                 scores, 16, True, WHITE if lead else INK)
+        add_text(s, x + Inches(0.2), Inches(2.5), Inches(3.65), Inches(0.6),
+                 delta, 28, True, WHITE if lead else delta_color)
+        add_text(s, x + Inches(0.2), Inches(3.25), Inches(3.65), Inches(0.8),
+                 note, 15, False, WHITE if lead else MUTED)
+    rect(s, Inches(0.48), Inches(4.5), Inches(12.35), Inches(2.35), WHITE, LINE)
+    add_text(s, Inches(0.7), Inches(4.66), Inches(12), Inches(0.3),
+             "THEN PRUNE THE FINE-TUNED CNN. COMPARED WITH 0.800. NO RETRAINING.", 13, True, TEAL)
+    add_text(s, Inches(0.7), Inches(5.08), Inches(12), Inches(1.5),
+             "Remove 20%:  0.800 → 0.800,   +0.000.     Remove 50%:  0.800 → 0.802,   +0.002.\n"
+             "Remove 80%:  0.800 → 0.780,   −0.020.\n"
+             "Fine-tuning is the gain. It still finishes below IDF at 0.806.",
+             16, False, INK)
+    footer(s, 9)
+    notes(s, (
+        "The convolutional network is still the same, and dropout is still 0.2. Each card is compared with the scratch CNN at 0.766. "
+        "The first card is that scratch network. The embeddings were learned from the tweets, and the test macro F1 is 0.766. That card is the baseline. "
+        "The second card is frozen GloVe. GloVe is pronounced like the word glove. It is a table of word vectors that was already trained on Twitter text. Frozen means we start from those vectors and we do not update them while the rest of the network trains. "
+        "The score moves from 0.766 to 0.793. That is a gain of 0.027. The vectors stay fixed. "
+        "The third card fine-tunes the same GloVe vectors, so they can adapt to this sentiment sample. The score moves from 0.766 to 0.800. That is a gain of 0.034, and it is the largest gain on the text CNN. "
+        "It still finishes below IDF with L2 logistic regression, which scored 0.806. Transfer makes the network competitive. It does not replace the sparse model. "
+        "Along the bottom is pruning, done after that training, with no retraining. The smallest weights are removed and the network is scored again. Everything here is compared with 0.800, the fine-tuned score. "
+        "Removing 20 percent leaves the score at 0.800, a change of plus 0.000. Removing 50 percent reaches 0.802, a gain of 0.002. Removing 80 percent falls from 0.800 to 0.780, a loss of 0.020. "
+        "Half of the weights can be removed. An 80 percent cut cannot."
+    ))
+
+    # 7. Leaf sources
+    s = prs.slides.add_slide(blank)
+    background(s)
+    title(s, "Leaf classes, and where they come from")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.35),
+             "The collection was indicated by Libor Zachoval. Four classes. The label is fixed before any model.",
+             16, False, MUTED)
+    rect(s, Inches(0.48), Inches(1.45), Inches(6.15), Inches(4.0), WHITE, LINE)
+    rect(s, Inches(0.48), Inches(1.45), Inches(0.1), Inches(4.0), TEAL)
+    add_text(s, Inches(0.82), Inches(1.62), Inches(5.55), Inches(0.35), "WILTING", 16, True, NAVY)
+    add_text(s, Inches(0.82), Inches(2.1), Inches(5.55), Inches(3.05),
+             "Zenodo soybean field plots.\nExperts mark each plot from 0, least wilt, to 4, most wilt.\nWe keep levels 2, 3, and 4.\nThe label is in the annotation file, not the file name.\nLicence CC BY 4.0.",
+             16, False, INK)
+    rect(s, Inches(6.85), Inches(1.45), Inches(6.0), Inches(4.0), WHITE, LINE)
+    add_text(s, Inches(7.1), Inches(1.62), Inches(5.55), Inches(0.35), "PLANTVILLAGE", 16, True, NAVY)
+    add_text(s, Inches(7.1), Inches(2.1), Inches(5.55), Inches(3.05),
+             "Healthy. The label contains healthy.\nYellowing. The label contains yellow.\nDamaged. Bacterial spot, early blight,\nlate blight, leaf mold, septoria, spider mites.\nLicence CC BY-SA 3.0.",
+             16, False, INK)
+    add_text(s, Inches(0.48), Inches(5.65), Inches(12.3), Inches(1.2),
+             "ImageNet photographs are not downloaded. Only the published weight checkpoints are used.",
+             16, False, INK)
+    footer(s, 10)
+    notes(s, (
+        "The leaf collection was indicated by Libor Zachoval. There are four classes, and the label is fixed before training. "
+        "Wilting is soybean plots from Zenodo. Experts score wilt from 0 to 4, and we keep levels 2, 3, and 4. "
+        "The label is in the annotation file, not the file name. The licence is CC BY 4.0, so the authors are credited. "
+        "Healthy, Yellowing, and Damaged come from PlantVillage, under CC BY-SA 3.0. "
+        "Healthy means the label contains healthy, and Yellowing means it contains yellow. "
+        "Damaged joins bacterial spot, early blight, late blight, leaf mold, septoria, and spider mites. "
+        "ImageNet photographs are not downloaded. We use only the published weight checkpoints."
+    ))
+
+    # 8. Split and the network
+    s = prs.slides.add_slide(blank)
+    background(s)
+    title(s, "The split is fixed, then the network")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.35),
+             "Seed 42. The split is drawn before augmentation, so one photograph cannot enter two sets.",
+             16, False, MUTED)
+    rect(s, Inches(0.48), Inches(1.45), Inches(6.15), Inches(3.85), WHITE, LINE)
+    add_text(s, Inches(0.7), Inches(1.6), Inches(5.75), Inches(0.3), "THE SPLIT", 13, True, TEAL)
+    add_text(s, Inches(0.7), Inches(2.05), Inches(5.75), Inches(3.0),
+             "Each class is capped at 700 images.\n70% train, 15% validation, 15% test.\nThat is 490, 105, and 105.\nThe held-out test set is 420 images.\n\n"
+             "Training only: flips, rotation up to 20 degrees,\nmild colour jitter. Images are 224 by 224.",
+             16, False, INK)
+    rect(s, Inches(6.85), Inches(1.45), Inches(6.0), Inches(3.85), WHITE, LINE)
+    add_text(s, Inches(7.05), Inches(1.6), Inches(5.6), Inches(0.3), "THE NETWORK THIS COMPARISON USES", 13, True, TEAL)
+    add_text(s, Inches(7.05), Inches(2.05), Inches(5.6), Inches(3.0),
+             "Convolution, batch norm, hidden activation, max-pooling.\nChannels 32, 64, 128, and 256.\n"
+             "Then global average pooling, dropout 0.4,\na linear layer of 128, and four logits.\n\n"
+             "Pretrained trunks stay frozen.",
+             16, False, INK)
+    add_text(s, Inches(0.48), Inches(5.5), Inches(12.3), Inches(1.35),
+             "Validation and test images are not augmented. Full fine-tuning did not fit in memory.\n"
+             "The next slide keeps 4 blocks, batch size 32, and 5 epochs, and changes only the hidden activation.",
+             16, False, INK)
+    footer(s, 11)
+    notes(s, (
+        "The split uses seed 42, and it is drawn before any augmentation. That is so the same photograph cannot land in two sets. If a training image were also in the test set, the score would no longer be a fair test. "
+        "Each class is capped at 700 images. Of those, 70 percent go to training, 15 percent to validation, and 15 percent to test. "
+        "In counts, that is 490 training images, 105 validation images, and 105 test images in each class. Across the four classes, the held-out test set is 420 images. "
+        "Validation is where a setting is chosen. The test set is scored once, after that choice. "
+        "Augmentation is applied to the training images only. Those images are flipped, rotated by up to 20 degrees, and given a mild colour change, so the network sees the same leaf under a small change of direction and light. "
+        "Validation images and test images are not augmented. Every image is resized to 224 by 224, which is the input size these networks take. "
+        "The network on the right is the one the next comparison holds fixed. Each block is a convolution, then batch normalisation, then the hidden activation, then max-pooling. "
+        "The channel counts run 32, then 64, then 128, then 256, so each later block has more feature maps. "
+        "After the blocks, global average pooling reduces each map to a single number. Dropout of 0.4 follows, then a linear layer of 128 units, then four logits. "
+        "A logit is the score for one class, before it is turned into a probability. There is one logit for each of the four classes. "
+        "The pretrained models on this same split keep the ImageNet trunk frozen. Full fine-tuning of that trunk did not fit in the memory we had, so only the new four-class layer is trained. "
+        "The next slide keeps four blocks, a batch size of 32, and five epochs. The only thing it changes is the hidden activation."
+    ))
+
+    # 9. Hidden activation
+    s = prs.slides.add_slide(blank)
+    background(s)
+    title(s, "Hidden activation: ReLU against sigmoid")
+    add_text(s, Inches(0.48), Inches(0.95), Inches(12.3), Inches(0.4),
+             "Same custom CNN. 4 convolution blocks. Batch size 32. 5 epochs. Only the hidden activation changes.",
+             16, False, MUTED)
+    rect(s, Inches(0.48), Inches(1.55), Inches(4.15), Inches(3.55), WHITE, LINE)
+    add_text(s, Inches(0.7), Inches(1.75), Inches(3.75), Inches(0.35), "SIGMOID", 15, True, AMBER)
+    add_text(s, Inches(0.7), Inches(2.25), Inches(3.75), Inches(0.8), "0.763", 40, True, NAVY)
+    add_text(s, Inches(0.7), Inches(3.2), Inches(3.75), Inches(1.5),
+             "Validation macro F1.\nSquashes every channel\ninto a small range.",
+             16, False, INK)
+    rect(s, Inches(4.85), Inches(1.55), Inches(4.15), Inches(3.55), NAVY)
+    add_text(s, Inches(5.07), Inches(1.75), Inches(3.75), Inches(0.35), "RELU", 15, True, WHITE)
+    add_text(s, Inches(5.07), Inches(2.2), Inches(3.75), Inches(0.75), "0.943", 40, True, WHITE)
+    add_text(s, Inches(5.07), Inches(3.05), Inches(3.75), Inches(0.65), "+0.180", 32, True, WHITE)
+    add_text(s, Inches(5.07), Inches(3.85), Inches(3.75), Inches(0.9),
+             "Largest gain in the project.",
+             16, False, WHITE)
+    rect(s, Inches(9.2), Inches(1.55), Inches(3.65), Inches(3.55), WHITE, LINE)
+    add_text(s, Inches(9.4), Inches(1.75), Inches(3.25), Inches(0.35), "NOT COMPARED", 13, True, TEAL)
+    add_text(s, Inches(9.4), Inches(2.25), Inches(3.25), Inches(2.5),
+             "Softmax is the 4-class output, not a hidden activation. Cross-entropy applies a log-softmax to the four logits.",
+             16, False, INK)
+    add_text(s, Inches(0.48), Inches(5.35), Inches(12.3), Inches(1.5),
+             "ReLU does not squash a large positive signal. Sigmoid does.\n"
+             "The chosen hidden activation is ReLU.",
+             16, False, INK)
+    footer(s, 12)
+    notes(s, (
+        "This comparison uses the same custom CNN. It has four convolution blocks, a batch size of 32, and five epochs. "
+        "The depth, the batch size, and the number of epochs do not change. The only change is the hidden activation, the function applied inside each block. "
+        "On the left, sigmoid reaches a validation macro F1 of 0.763. This number is from validation. It is not the public test score. "
+        "Sigmoid squashes every channel into a small range, between 0 and 1, so a strong signal is compressed toward the same region as a weak one. "
+        "On the right, ReLU reaches 0.943. The change, from 0.763 to 0.943, is plus 0.180. That is the largest gain in the project. "
+        "ReLU leaves a large positive signal large, and it sets negative values to zero. The hidden activation we keep is ReLU. "
+        "The card on the far right was not part of that comparison. Softmax is the four-class output, not a hidden activation. "
+        "The training loss is cross-entropy, and cross-entropy applies a log-softmax to the four logits. That turns the four scores into probabilities, and the predicted class is the largest of them. "
+        "Softmax is not placed between the convolution blocks, because that would squash the features the later layers still need."
+    ))
+
+    # 10. Errors
     s = prs.slides.add_slide(blank)
     background(s)
     title(s, "Where the score stops meaning success")
@@ -410,10 +617,10 @@ def build():
     add_text(s, Inches(7.1), Inches(1.4), Inches(5.5), Inches(0.35), "LEAVES", 13, True, TEAL)
     add_text(s, Inches(7.1), Inches(1.85), Inches(5.5), Inches(4.5),
              "On the 420 downloaded images, every\nmodel scores class F1 1.000 on Wilting.\nThe field photographs do not look like\nthe PlantVillage leaves.\n\n"
-             "EfficientNet-B0: Damaged 0.872,\nHealthy 0.904, Yellowing 0.951.\n\n"
+             "EfficientNet-B0: Damaged 0.872,\nHealthy 0.904, Yellowing 0.951.\nResNet50 recalls 0.695 of Damaged.\n\n"
              "On 13 Camera Module photographs\nevery model misses Wilting.\nThat one miss holds the average\ndown. The other photographs\nsit higher.",
              15, False, INK)
-    footer(s, 7)
+    footer(s, 13)
     notes(s, (
         "This is the slide that shows you understand the numbers. "
         "On sentiment, the best model is balanced, 196 one way and 192 the other. It is not ignoring one class. "
@@ -449,7 +656,7 @@ def build():
         add_text(s, Inches(1.5), y + Inches(0.08), Inches(11.0), Inches(0.32), head, 16, True, NAVY)
         add_text(s, Inches(1.5), y + Inches(0.42), Inches(11.0), Inches(0.46), body, 14, False, INK)
     add_text(s, Inches(0.48), Inches(4.22), Inches(6.4), Inches(0.32),
-             "13 Camera Module photographs, no retraining.",
+             "13 photographs: 9 Healthy, 3 Damaged, 1 Wilting. No retraining.",
              14, False, MUTED)
     add_table(
         s, Inches(0.48), Inches(4.58), Inches(6.4), Inches(2.35),
@@ -467,10 +674,10 @@ def build():
     rect(s, Inches(7.15), Inches(4.58), Inches(5.7), Inches(2.35), WHITE, LINE)
     add_text(s, Inches(7.35), Inches(4.72), Inches(5.3), Inches(0.3), "NEXT", 13, True, TEAL)
     add_text(s, Inches(7.35), Inches(5.08), Inches(5.3), Inches(1.7),
-             "More Raspberry Pi photographs, several of each class, under more than one light and background.\n\n"
-             "Fine-tune the saved checkpoints on the new training images only. Score a held-out camera set once, per class.",
+             "More photographs of each class, under more than one light and background. The 13 already scored stay out.\n\n"
+             "Fine-tune the head first, then the last blocks if memory allows. Score a held-out camera set once, per class.",
              14, False, INK)
-    footer(s, 8)
+    footer(s, 14)
     notes(s, (
         "Close on three sentences you can say without the slides. "
         "First, for this Twitter sample the representation family matters and the weighting inside it does not. A linear model on n-grams is enough. "
