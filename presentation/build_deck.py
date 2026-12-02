@@ -499,7 +499,7 @@ def build():
     notes(s, (
         "The convolutional network is still the same, and dropout is still 0.2. Each card is compared with the scratch CNN at 0.766. "
         "The first card is that scratch network. The embeddings were learned from the tweets, and the test macro F1 is 0.766. That card is the baseline. "
-        "The second card is frozen GloVe. GloVe is pronounced like the word glove. It is a table of word vectors that was already trained on Twitter text. Frozen means we start from those vectors and we do not update them while the rest of the network trains. "
+        "The second card is frozen GloVe. It is a table of word vectors that was already trained on Twitter text. Frozen means we start from those vectors and we do not update them while the rest of the network trains. "
         "The score moves from 0.766 to 0.793. That is a gain of 0.027. The vectors stay fixed. "
         "The third card fine-tunes the same GloVe vectors, so they can adapt to this sentiment sample. The score moves from 0.766 to 0.800. That is a gain of 0.034, and it is the largest gain on the text CNN. "
         "It still finishes below IDF with L2 logistic regression, which scored 0.806. Transfer makes the network competitive. It does not replace the sparse model. "
