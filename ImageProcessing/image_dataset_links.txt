@@ -1,0 +1,27 @@
+Image datasets used for the leaf study
+The collection was indicated by Libor Zachoval.
+
+These image folders are too large to upload to blackboard.
+Local folders, not in the repository:
+- ImageProcessing/zenodo_wilt          about 670 MB
+- ImageProcessing/dataset_split        about 139 MB
+- ImageProcessing/raw_pool             about 139 MB
+
+Wilting
+Study of Leaf Wilt in Soybean Plants
+1,892 RGB field plots. Expert levels run from 0 to 4. This study keeps levels 2, 3, and 4.
+Licence: CC BY 4.0. Credit Banerjee, Ramos, Reberg-Horton, Mirsky, Locke, and Lobaton.
+https://doi.org/10.5281/zenodo.8256382
+
+Healthy, Yellowing, and Damaged
+PlantVillage, loaded from the Hugging Face redistribution.
+Healthy: label contains "healthy".
+Yellowing: label contains "yellow".
+Damaged: bacterial spot, early blight, late blight, leaf mold, septoria, spider mites.
+The original collection is CC BY-SA 3.0 (Hughes and Salathe, 2015). The Hugging Face copy redistributes those images, so the original licence still applies.
+https://huggingface.co/datasets/BrandonFors/Plant-Diseases-PlantVillage-Dataset
+
+Each class is capped at 700 images and split 70/15/15 with seed 42 before augmentation.
+The public test set is 420 images (105 in each class).
+
+ImageNet photographs are not downloaded. The pretrained models use only the published weight checkpoints.

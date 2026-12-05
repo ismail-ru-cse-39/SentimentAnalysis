@@ -5,6 +5,15 @@ results_smoke/
 *.pyc
 .DS_Store
 
+# LaTeX build products. The report source and PDF stay in the repository.
+overleaf/*.aux
+overleaf/*.log
+overleaf/*.blg
+overleaf/*.bbl
+overleaf/*.out
+overleaf/*.fdb_latexmk
+overleaf/*.fls
+
 # Downloaded images and trained weights. GitHub rejects files over 100 MB.
 ImageProcessing/zenodo_wilt/
 ImageProcessing/dataset_split/
